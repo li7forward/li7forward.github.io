@@ -621,3 +621,17 @@ body {padding:0;background:var(--bg-window)}
 .portrait, [data-theme="light"] .portrait {border:0;background:transparent;padding:0;box-shadow:none;}
 .portrait .photo-frame {border:0;background:transparent;display:block;overflow:hidden;}
 .portrait .photo-frame img {display:block;border:0;border-radius:0;box-shadow:none;}
+/* Image-led publication list: original paper figure alongside bibliographic details. */
+#publications .paper-entry {display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:26px;align-items:start;padding:6px 0 22px;}
+.paper-preview {display:block;overflow:hidden;background:#fff;border-radius:3px;}
+.paper-preview img {display:block;width:100%;height:auto;object-fit:contain;}
+.paper-preview:hover {outline:1px solid var(--accent);outline-offset:3px;}
+.paper-details {min-width:0;}
+.paper-details .paper-title {font-size:1.03rem;margin-bottom:5px;line-height:1.45;}
+.paper-details .paper-venue {margin-top:3px;}
+.paper-details .file-actions {display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:5px;}
+.paper-details .paper-description {font-size:.94rem;line-height:1.6;margin-top:10px;}
+@media(max-width:620px){
+  #publications .paper-entry {grid-template-columns:minmax(0,1fr);gap:14px;}
+  .paper-preview {width:100%;max-width:400px;}
+}
