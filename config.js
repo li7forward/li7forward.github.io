@@ -2,6 +2,6 @@
 window.USER_CONFIG = {
   givenName: "Qi",
   familyName: "Li",
-  displayName: "Li Qi",
+  displayName: "Qi Li",
   email: "li_qi@mail.sdu.edu.cn"
 };
