@@ -28,3 +28,34 @@ h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(4.7rem,11vw,8.8rem);line-height:.9
 @media(max-width:900px){.brand-sub{display:none}.nav-inner{gap:14px}.topbar nav{gap:14px}.hero-grid{grid-template-columns:1fr}.hero-story{padding:28px}.hero-visual svg{max-width:610px;margin:auto}.pipeline{grid-template-columns:1fr;gap:8px}.stage.dual{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dual>div+div{margin:0}.flow-symbol{transform:rotate(90deg);justify-self:center;line-height:.7}.method-detail{grid-template-columns:1fr}.constraints{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}.runtime{grid-template-columns:1fr 1fr}.runtime p{grid-column:1/-1}}
 @media(max-width:660px){.wrap{width:calc(100% - 28px)}.nav-inner{width:calc(100% - 24px);min-height:60px;flex-wrap:wrap;padding:10px 0;gap:10px}.topbar nav{order:3;flex:1 0 100%;gap:20px;padding-bottom:3px}.top-paper{margin-left:auto}.hero{padding:38px 0 24px}.hero-head{gap:12px}.hero h1{font-size:5rem}.hero-kicker{font-size:1.2rem}.authors{gap:8px 12px;font-size:.92rem}.affiliations{font-size:.81rem}.metrics{grid-template-columns:1fr}.metrics div,.metrics div:first-child{padding:13px 0;border-right:0;border-bottom:1px solid var(--line)}.metrics div:last-child{border-bottom:0}.metrics strong{font-size:2rem}.hero-story{padding:20px}.hero-visual{padding:10px}.hero-visual figcaption{padding:0 5px 6px}.section{padding:42px 0}.section-top p{font-size:1rem}.two-up,.case-grid,.result-split,.three-up{grid-template-columns:1fr;gap:14px}.info-panel,.chart-panel,.evidence-card{padding:17px}.chart-row{grid-template-columns:minmax(100px,1.1fr) 1fr 52px;gap:7px;margin:10px 0}.chart-label,.chart-value{font-size:.78rem}.chart-track{height:16px}.scale{margin:4px 58px 0 110px}.runtime{padding:18px;gap:14px}.runtime strong{font-size:1rem}.hero-actions{gap:8px}.button{padding:10px 14px;font-size:.9rem}html{scroll-padding-top:115px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chart-fill,.budget-bar{transition:none}}
+
+/* Original paper figures: no generated radar illustration or redrawn framework. */
+.hero-grid { display:block; background:#fff; border:1px solid var(--line); padding:0; }
+.hero-story {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 34px;padding:28px 32px 14px;}
+.hero-story .eyebrow {grid-column:1/-1;}
+.hero-story h3 {grid-column:1;grid-row:2;align-self:center;}
+.hero-story p {grid-column:2;grid-row:2;}
+.hero-story .mini-note {grid-column:1/-1;margin-top:5px}
+.paper-figure {background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:26px 0;box-shadow:0 4px 14px #21395808;overflow:hidden}
+.hero-paper {margin:4px 20px 20px;box-shadow:none;border-radius:8px;border:0;padding:12px;}
+.figure-zoom {display:block;cursor:zoom-in;}
+.figure-zoom img {display:block;width:100%;height:auto;object-fit:contain;}
+.paper-figure figcaption {font-size:.88rem;line-height:1.6;color:var(--muted);padding:12px 0 0;border-top:1px solid var(--line);margin-top:14px}
+.figure-num {color:var(--blue);font-weight:750;margin-right:6px;}
+.zoom-note {display:block;font-size:.77rem;color:var(--blue);margin-top:4px}
+.evidence-card .paper-figure {padding:6px;margin:16px 0 0;border:0;box-shadow:none}
+.paper-pair {display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin:22px 0}
+.paper-pair .paper-figure {margin:0;}
+.external-figure {max-width:700px;margin:20px auto 0;}
+.external-figure .paper-figure {border:0;padding:0;box-shadow:none;margin:0;}
+.explorer {margin:24px 0 0;border:1px solid var(--line);border-radius:12px;background:#fbfdff;}
+.explorer summary {font-size:1.02rem;font-weight:650;color:var(--blue);padding:17px 22px;cursor:pointer;}
+.explorer[open] summary {border-bottom:1px solid var(--line);}
+.explorer .chart-panel {border:0;box-shadow:none;margin:0;border-radius:0 0 12px 12px}
+@media(max-width:660px) {
+ .hero-story{display:flex;padding:18px;gap:12px}
+ .hero-paper{margin:4px 9px 13px;padding:6px}
+ .paper-figure{padding:10px;margin:18px 0}
+ .paper-pair{grid-template-columns:1fr;gap:14px}
+ .paper-figure figcaption{font-size:.8rem;line-height:1.5}
+}
