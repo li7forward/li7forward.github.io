@@ -617,3 +617,7 @@ body {padding:0;background:var(--bg-window)}
 [data-theme="light"] .yaml-active {color:var(--accent);}
 [data-theme="light"] .tree-item:hover,[data-theme="light"] .ls-row:hover {background:#0066cc08;}
 [data-theme="light"] ::selection {background:#b5d9ff;color:#092849;}
+/* Show the unmodified campus photograph directly, without a frame or caption. */
+.portrait, [data-theme="light"] .portrait {border:0;background:transparent;padding:0;box-shadow:none;}
+.portrait .photo-frame {border:0;background:transparent;display:block;overflow:hidden;}
+.portrait .photo-frame img {display:block;border:0;border-radius:0;box-shadow:none;}
