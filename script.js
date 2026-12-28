@@ -2,8 +2,8 @@
 const html=document.documentElement;
 const btn=document.getElementById('themeToggle');
 function setTheme(theme){html.dataset.theme=theme;btn.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');}
-try{setTheme(localStorage.getItem('qi-theme')||'dark')}catch{setTheme('dark')}
-btn.addEventListener('click',()=>{const theme=html.dataset.theme==='dark'?'light':'dark';setTheme(theme);try{localStorage.setItem('qi-theme',theme)}catch{}});
+try{setTheme(localStorage.getItem('qi-theme-v2')||'light')}catch{setTheme('light')}
+btn.addEventListener('click',()=>{const theme=html.dataset.theme==='dark'?'light':'dark';setTheme(theme);try{localStorage.setItem('qi-theme-v2',theme)}catch{}});
 const tabs=[...document.querySelectorAll('.terminal-tab')];
 function active(id){tabs.forEach(t=>{const match=t.dataset.section===id;t.classList.toggle('active',match);if(match)t.setAttribute('aria-current','location');else t.removeAttribute('aria-current')})}
 tabs.forEach(tab=>tab.addEventListener('click',()=>active(tab.dataset.section)));

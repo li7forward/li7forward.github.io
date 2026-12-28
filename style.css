@@ -589,3 +589,31 @@ body {padding:0;background:var(--bg-window)}
  .hero-focus{margin:15px 0}
  .terminal-section {scroll-margin-top:132px}
 }
+
+/* Light Terminal palette, matched to the reference screenshot. */
+[data-theme="light"] {
+  --bg-outer:#f7f7f7;
+  --bg-window:#f7f7f7;
+  --bg-titlebar:#dedede;
+  --bg-tab:#d3d3d3;
+  --bg-tab-active:#f7f7f7;
+  --text-primary:#171717;
+  --text-secondary:#292929;
+  --text-muted:#666d75;
+  --accent:#0066cc;
+  --accent-dim:#004e9d;
+  --prompt-user:#0066cc;
+  --prompt-sep:#797979;
+  --prompt-dir:#7954ce;
+  --border:#c9c9c9;
+  --hl:#b95b00;
+  --scanline-opacity:0;
+}
+[data-theme="light"] .terminal-titlebar {background:var(--bg-titlebar);border-bottom:1px solid #c5c5c5;}
+[data-theme="light"] .terminal-tab {background:var(--bg-tab);color:#626870;}
+[data-theme="light"] .terminal-tab.active {background:var(--bg-tab-active);color:#171717;border-color:#e6e6e6;}
+[data-theme="light"] .terminal-tab:hover {color:var(--accent);}
+[data-theme="light"] .portrait {background:#e4e4e4;border-color:#2768aa;}
+[data-theme="light"] .yaml-active {color:var(--accent);}
+[data-theme="light"] .tree-item:hover,[data-theme="light"] .ls-row:hover {background:#0066cc08;}
+[data-theme="light"] ::selection {background:#b5d9ff;color:#092849;}
