@@ -346,7 +346,7 @@ const subs=(actions,n)=>actions.filter(v=>(v>>5)===n).map(v=>v%32);
 let policyT='JointCue',nearCase=0,nearPolicy='JointCue',zFrame=2;
 function reel(vid,seekID,btn,last,hold,report){
  const v=$(vid),bar=$(seekID),player=$(btn);
- let value=hold,active=false,url='',task=0,objectURL='',serial=0,busy=false;
+ let value=hold,active=false,autoReturn=false,url='',task=0,objectURL='',serial=0,busy=false;
  const perFrame=typeof v.requestVideoFrameCallback==='function';
  function cancelLoop(){if(perFrame)v.cancelVideoFrameCallback(task);else cancelAnimationFrame(task)}
  function tick(){task=perFrame?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)}
@@ -366,7 +366,7 @@ function reel(vid,seekID,btn,last,hold,report){
   }
  }
  function mount(newURL,ref){
-  cancelLoop();active=false;v.pause();serial++;busy=false;
+  cancelLoop();active=false;autoReturn=false;v.pause();serial++;busy=false;
   if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';
   url=newURL;
   if(url){
@@ -375,19 +375,20 @@ function reel(vid,seekID,btn,last,hold,report){
   }else{v.removeAttribute('src');v.load()}
   icon(btn,false)
  }
- function set(i){v.pause();paint(i);position()}
+ function set(i){autoReturn=false;v.pause();paint(i);position()}
  function loop(now,meta){
   if(v.paused||!active)return;
   const next=meta?Math.round(meta.mediaTime*25):Math.floor(v.currentTime*25+.0001);
   if(value!==next)paint(next);
   tick()
  }
- function play(restart=false){if(!active)return;if(restart||value===last){v.currentTime=0;paint(0)}v.play().catch(()=>{if(active&&v.paused)set(value)})}
- function pause(){v.pause()}
+ function play(restart=false){if(!active)return;autoReturn=true;if(restart||value===last){v.currentTime=0;paint(0)}v.play().catch(()=>{if(active&&v.paused)set(value)})}
+ function pause(){autoReturn=false;v.pause()}
  v.onloadedmetadata=position;
  v.onplay=()=>{cancelLoop();icon(btn,true);paint(Math.floor(v.currentTime*25));tick()};
  v.onpause=()=>{cancelLoop();icon(btn,false);if(active)paint(value)};
- v.onended=()=>{if(active)set(hold)};
+ // Edge can emit ended when a paused user seeks within the final frame.
+ v.onended=()=>{if(active&&autoReturn&&v.ended)set(hold)};
  bar.oninput=()=>set(+bar.value);
  player.onclick=()=>v.paused?play(value===hold):pause();
  player.title=T('Play or pause clip','播放或暂停');
