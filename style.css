@@ -622,7 +622,7 @@ body {padding:0;background:var(--bg-window)}
 .portrait .photo-frame {border:0;background:transparent;display:block;overflow:hidden;}
 .portrait .photo-frame img {display:block;border:0;border-radius:0;box-shadow:none;}
 /* Image-led publication list: original paper figure alongside bibliographic details. */
-#publications .paper-entry {display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:26px;align-items:start;padding:6px 0 22px;}
+#research .paper-entry,#publications .paper-entry {display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:26px;align-items:start;padding:6px 0 22px;}
 .paper-preview {display:block;overflow:hidden;background:#fff;border-radius:3px;}
 .paper-preview img {display:block;width:100%;height:auto;object-fit:contain;}
 .paper-preview:hover {outline:1px solid var(--accent);outline-offset:3px;}
@@ -632,6 +632,12 @@ body {padding:0;background:var(--bg-window)}
 .paper-details .file-actions {display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:5px;}
 .paper-details .paper-description {font-size:.94rem;line-height:1.6;margin-top:10px;}
 @media(max-width:620px){
-  #publications .paper-entry {grid-template-columns:minmax(0,1fr);gap:14px;}
+  #research .paper-entry,#publications .paper-entry {grid-template-columns:minmax(0,1fr);gap:14px;}
   .paper-preview {width:100%;max-width:400px;}
 }
+#research .paper-preview{position:relative;background:#10231f;}
+#research .paper-preview img{opacity:.88;}
+#research .jc-title{position:absolute;inset:0;display:flex;align-items:flex-end;padding:6%;background:linear-gradient(transparent 50%,#071f1bd9);color:#fff;font:800 1.8rem/1 Arial,sans-serif;letter-spacing:-.065em;z-index:1;}
+#research .jc-title span{color:#d1fc62;}
+#research .jc-target{position:absolute;left:37.5%;top:25%;width:12.5%;height:25%;border:2px solid #d1fc62;box-shadow:0 0 0 1px #10231f52;z-index:2;}
+#research .jc-target::before{content:"";position:absolute;left:80%;top:14%;width:6px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#ffd348;box-shadow:0 0 0 1px #10231f52;}
