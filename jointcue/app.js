@@ -21,110 +21,11 @@ function rectangle(c,cls='',label=true){
  return '<div class="box '+cls+'" style="left:'+(c%8)*12.5+'%;top:'+Math.floor(c/8)*25+'%;width:12.5%;height:25%">'+(label?'<b>'+c+'</b>':'')+'</div>'
 }
 const lattice='<div class="labelgrid">'+'<span></span>'.repeat(32)+'</div>';
-const menu=$('menu'),burger=$('burger');
-function navOpen(open){menu.classList.toggle('open',open);burger.setAttribute('aria-expanded',open)}
-burger.onclick=()=>navOpen(!menu.classList.contains('open'));
-document.addEventListener('click',e=>{if(!burger.contains(e.target))navOpen(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')navOpen(false)});
-const links=all('#menu a');
-function nav(){
- $('progress').style.width=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%';
- let active=null;
- for(const l of links)if($(l.hash.slice(1)).getBoundingClientRect().top<innerHeight*.33)active=l;
- links.forEach(l=>l.classList.toggle('active',l===active))
-}
-window.addEventListener('scroll',nav,{passive:true});nav();
-$('lang').onclick=ev=>{
- if(!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();const current=links.find(a=>a.classList.contains('active'));const hash=['towerEvidence','allocation','nearby'].find(id=>{let box=$(id).getBoundingClientRect();return box.top<innerHeight*.4&&box.bottom>100});location.href=$('lang').getAttribute('href')+(hash?'#'+hash:current?.hash||'')}
-};
-
-// Bridge frames in the presentation clip correspond to study frames 1032–1173.
-const video=$('video'),vbar=$('scrub'),lens=$('lens'),fps=30000/1001,anchor=64;
-let idx=anchor,autoStop=true,ready=false,initial=true;
-function drawFocus(i){
- idx=Math.max(0,Math.min(D.track.length-1,i));vbar.value=idx;filled(vbar);
- txt('vtime','F'+(1032+idx));const at=idx===anchor&&video.paused;
- lens.classList.toggle('show',at);$('screen').classList.toggle('frozen',at);
- const w=$('screen').clientWidth,h=$('screen').clientHeight;
- if(!w||!h)return;
- const scale=Math.max(w/4096,h/2160),left=(w-4096*scale)*.5,top=(h-2160*scale)*.35;
- const [cx,cy]=D.track[idx],x=cx*scale+left,y=cy*scale+top,rad=Math.max(9,scale*58);
- const side=0.77;
- let line='<path d="M'+(x-rad)+' '+(y-rad*.44)+'v-'+rad*.56+'h'+rad*.56+' M'+(x+rad)+' '+(y-rad*.44)+'v-'+rad*.56+'h-'+rad*.56+' M'+(x-rad)+' '+(y+rad*.44)+'v'+rad*.56+'h'+rad*.56+' M'+(x+rad)+' '+(y+rad*.44)+'v'+rad*.56+'h-'+rad*.56+'" fill="none" stroke="#d1fc62" stroke-width="2.4"/>';
- if(at){
-  const b=left+3*512*scale,u=top+540*scale;
-  line='<rect x="'+b+'" y="'+u+'" width="'+512*scale+'" height="'+540*scale+'" fill="#d1fc6212" stroke="#eaffb2" stroke-dasharray="5 4" opacity=".84"/>'+line;
-  line+='<path d="M'+(x+rad)+' '+y+' H'+w*.57+' L'+w*.635+' '+(h*(w<=720?.53:.21))+' H'+w*side+'" stroke="#d1fc62" stroke-width="1.7" fill="none"/>'
- }
- html('overlay',line+'<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(3,rad*.24)+'" fill="none" stroke="#ffd348" stroke-width="2"/>')
-}
-let localClip=false,waitingForClip=null,targetTime=0;
-function seek(i){
- video.pause();targetTime=(i+.18)/fps;drawFocus(i);
- if(!ready)return;
- video.currentTime=targetTime;
- if(!localClip&&location.protocol.startsWith('http')&&Math.abs(video.currentTime-targetTime)>.04){
-  if(!waitingForClip)waitingForClip=fetch(video.currentSrc||video.src).then(r=>r.blob()).then(blob=>{
-   if(video.paused) {
-    localClip=true;ready=false;
-    video.src=URL.createObjectURL(blob);
-    video.addEventListener('loadedmetadata',()=>{video.currentTime=targetTime},{once:true})
-   }
-  }).catch(()=>{}).finally(()=>{waitingForClip=null})
- }
-}
-function stopAtCrack(){autoStop=false;seek(anchor)}
-function frame(){
- if(video.paused)return;
- const i=Math.floor(video.currentTime*fps+.006);
- if(autoStop&&i>=anchor){stopAtCrack();return}
- drawFocus(i);requestAnimationFrame(frame)
-}
-function start(){video.play().catch(()=>{if(initial)stopAtCrack();icon('play',false)})}
-video.onloadedmetadata=()=>{ready=true;if(!initial){if(targetTime>0)video.currentTime=targetTime;return}initial=false;
- if($('film').dataset.mode==='bridge'&&safeMotion&&!location.hash&&!navigator.connection?.saveData){drawFocus(0);video.play().catch(stopAtCrack)}
- else stopAtCrack()
-};
-video.onplay=()=>{icon('play',true);requestAnimationFrame(frame)};
-video.onpause=()=>{icon('play',false);drawFocus(idx)};
-video.onended=()=>stopAtCrack();
-$('play').onclick=()=>{initial=false;autoStop=false;if(video.paused){if(idx>=141||idx===anchor)video.currentTime=0;start()}else video.pause()};
-$('jump').onclick=()=>{initial=false;stopAtCrack()};
-vbar.oninput=()=>{autoStop=false;initial=false;seek(+vbar.value)};
-icon('play',false);drawFocus(anchor);if(video.readyState>=1)video.onloadedmetadata();
-video.onerror=()=>{drawFocus(anchor);$('play').hidden=true;vbar.disabled=true};
-new ResizeObserver(()=>drawFocus(idx)).observe($('screen'));
-new IntersectionObserver(es=>{if(!es[0].isIntersecting&&!video.paused)video.pause()}).observe($('film'));
-
-// Four held examples for a spatial-access exercise.
-const cats={Crack:T('Crack','裂缝'),Rust:T('Rust','锈蚀'),Efflorescence:T('Efflorescence','泛碱'),Spall:T('Spalling','剥落'),Rebar:T('Exposed rebar','露筋')};
-let turn=0,results=[],revealed=false;
 function grid(el,fn){
  el.innerHTML='';
  for(let i=0;i<32;i++){const b=document.createElement('button');b.setAttribute('aria-label',tileName(i));b.onclick=()=>fn(i);el.append(b)}
 }
-function progress(){html('pips',Array.from({length:4},(_,i)=>'<i class="'+(i<results.length?(results[i]?'good':'bad'):i===turn?'current':'')+'"></i>').join(''))}
-function reveal(i){
- if(revealed)return;revealed=true;
- const c=D.cases[6+turn],right=i===c.cell,skip=i===null;
- results.push(right);progress();
- all('#gamegrid button').forEach(b=>b.disabled=true);
- html('mark',(!skip&&!right?rectangle(i,'bad'):'')+rectangle(c.cell,right?'':'gt')+marker(c.x,c.y,...c.size));
- const hits=results.filter(Boolean).length;
- html('answer','<strong>'+(right?T('You found it.','选对了。'):skip?T('Location revealed.','已标出位置。'):T('You chose tile '+i+'.','你选择了格 '+i+'。'))+'</strong> '+T('The point is in tile '+c.cell+'. JointCue read '+c.sel.JointCue.join(', ')+'.','登记点在格 '+c.cell+'。JointCue 读取了格 '+c.sel.JointCue.join('、')+'。')+(turn===3?'<br>'+T('Your score: ','你的命中数为 ')+hits+' / 4':''));
- txt('next',turn===3?T('Play again ↻','再来一次 ↻'):T('Next frame →','下一幅 →'))
-}
-function round(){
- revealed=false;const c=D.cases[6+turn];
- $('gamepic').height=Math.round(1600*c.size[1]/c.size[0]);$('gamepic').src='media/b'+(6+turn)+'.webp';txt('round','0'+(turn+1)+' / 04   ·   '+c.source+'   ·   F'+c.t);
- txt('task',T('Find the '+cats[c.category].toLowerCase()+'.','找一找'+cats[c.category]+'。'));
- txt('answer',T('Tap a tile. Only the marked point counts, even if several defects are visible.','点击格子。即使有多处缺陷，本轮也只看指定登记点。'));
- txt('next',T('Reveal location ↗','显示位置 ↗'));html('mark','');grid($('gamegrid'),reveal);progress()
-}
-$('next').onclick=()=>{if(!revealed)return reveal(null);turn=(turn+1)%4;if(!turn)results=[];round()};round();
-
-// Logged competition at 1096.
-let layer=0,inspect=11;
+let layer=3,inspect=11;
 const props=['q','s','v','gain'],labels=[T('Native detail','原生细节'),T('Preview','彩色预览'),T('Fused score','联合得分'),T('Remaining value','剩余价值')];
 function paint(){
  const f=props[layer],max=layer===3?.25:1;
@@ -202,46 +103,6 @@ $('mapPlay').onclick=()=>{
 };
 toggle('fieldToggle',[['q',labels[0]],['s',labels[1]],['v',labels[2]]],'v',k=>{plane=k;paintField()});halt();
 
-// Five-frame filmstrips and matched tracks.
-const methods=['JointCue','DPP','Soft-NMS'];
-let example=0,policy='JointCue',frameID=2;
-const notes=[
- T('All three policies spend a read on tile 14. Only JointCue uses the other one on the crack in tile 11.','三种方法都读了格 14。只有 JointCue 把另一次读取给了裂缝所在的格 11。'),
- T('The marked rust is near the right edge. DPP and Soft-NMS use the extra read at the opposite end of the same row.','锈蚀靠近画面右边缘。DPP 和 Soft-NMS 将余下的一次读取分给了同排最左边。'),
- T('Just one read is available. JointCue chooses tile 14 as the point first elicits a response in this strip.','这一帧只有一个名额。当登记点在这五帧中首次出现响应时，JointCue 读到了格 14。'),
- T('At frame 674 a response appears, disappears, then returns. JointCue spends the single read on tile 21.','第 674 帧出现响应，下一帧消失，随后又出现。JointCue 把唯一名额给了格 21。'),
- T('The registered point lies near the edge of the parapet. Four consecutive crops elicit a response, but the choice of tile still matters.','登记点靠近护栏边缘。即便连续四帧出现对应响应，读到正确的位置仍然很重要。'),
- T('A miss for JointCue. Both alternatives read tile 29 in the only positive frame of these five. JointCue spends its reads on tiles 22 and 31.','JointCue 在这里漏检了。五帧中只有中间一帧有对应响应，两种对照都读取了格 29。JointCue 选择了格 22 和格 31。')
-];
-function crop(i,k){const f=D.cases[i].frames[k];return '<img src="media/b'+i+'-'+k+'.webp" width="760" height="432" style="height:auto" alt="'+cats[D.cases[i].category]+' · F'+(D.cases[i].t+k-2)+'">'+marker(f[0],f[1],760,432)}
-const yn=v=>v?T('Yes','是'):T('No','否');
-function showCase(){
- const i=example,c=D.cases[i],chosen=c.sel[policy],hit=c.hit[policy],ok=chosen.includes(c.cell);
- all('#caseTabs button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
- html('caseTitle','<b>'+cats[c.category]+'</b><div class="mono">'+T('BRIDGE ','桥梁 ')+c.source+' &nbsp; / &nbsp; F'+c.t+' &nbsp; / &nbsp; '+T('READER ','检测器 ')+c.reader+'</div>');
- $('caseImage').src='media/b'+i+'.webp';$('caseImage').alt=cats[c.category];$('caseImage').style.aspectRatio=c.size.join(' / ');
- html('caseBoxes',lattice+chosen.map(n=>rectangle(n,policy==='JointCue'?'':'alt')).join('')+marker(c.x,c.y,...c.size));
- html('caseStats',[[T('Registered tile','登记格'),c.cell],[T('Selected tiles','实际选格'),chosen.join(', ')],[T('Point read here','本帧读到该点'),yn(ok),ok?'yes':'no'],[T('Track matched','整条轨迹命中'),yn(hit),hit?'yes':'no']].map(([a,b,cls])=>'<div>'+a+'<b class="'+(cls||'')+'">'+b+'</b></div>').join(''));
- txt('caseNote',notes[i]);historyView(c);
- html('strip',c.frames.map((f,k)=>'<button class="'+(f[4][policy].includes(f[3])?'read':'')+'" aria-label="'+T('Enlarge frame ','放大帧 ')+(c.t+k-2)+'"><div class="crop">'+crop(i,k)+'</div><span class="mono">F'+(c.t+k-2)+'<i class="'+(f[2]?'dot':'open')+'"></i></span></button>').join(''));
- all('#strip button').forEach((b,k)=>b.onclick=()=>{frameID=k;modal();$('zoom').showModal()})
-}
-function modal(){
- const c=D.cases[example],f=c.frames[frameID],read=f[4][policy].includes(f[3]);
- txt('poplabel',policy+' · F'+(c.t+frameID-2)+' · '+tileName(f[3]));
- html('large',crop(example,frameID));
- txt('poptext',(read?T('Tile read','读到所在格'):T('Tile skipped','未读所在格'))+' · '+(f[2]?T('Positive response','对应响应阳性'):T('No matching response','无对应响应')));
- $('prev').disabled=frameID===0;$('forward').disabled=frameID===4
-}
-$('prev').onclick=()=>{frameID=Math.max(frameID-1,0);modal()};
-$('forward').onclick=()=>{frameID=Math.min(4,frameID+1);modal()};
-$('zoom').onkeydown=e=>{if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('forward').click()};
-$('close').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
-html('caseTabs',D.cases.slice(0,6).map((c,i)=>'<button><img decoding="async" src="media/b'+i+'-2.webp" alt=""><span>'+(i===5?T('Miss · ','漏检 · '):'')+cats[c.category]+'</span></button>').join(''));
-all('#caseTabs button').forEach((b,i)=>b.onclick=()=>{example=i;showCase()});
-toggle('caseMethod',methods.map(m=>[m,m]),'JointCue',v=>{policy=v;showCase()});
-
-// All counts below use the same locked study exports.
 function table(id,cols,rows){
  html(id,'<table><thead><tr>'+cols.map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]==='JointCue'?'win':'')+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>')
 }
@@ -326,250 +187,115 @@ toggle('roadMethod',['JointCue','DPP','Soft-NMS','Uniform'].map(n=>[n,n]),road,m
  txt('roadNote',T('Across 123 test clips, '+m+' touched the mask in '+fixed(r.hit_frames,2)+' frames on average. Peak observed area averaged '+fixed(r.peak*100,1)+'% of the largest available mask. Gold ticks indicate frames with overlap.','在 123 个测试片段中，'+m+' 平均每段有 '+fixed(r.hit_frames,2)+' 帧读到掩膜。单帧最大读取面积相对整段最大掩膜面积的比值平均为 '+fixed(r.peak*100,1)+'%。金色短线标出读到掩膜的时刻。'));
  renderRoad()
 });
-function historyView(c){
- const {start,count,active,access}=c.time;
- const xs=(arr,cls)=>arr.map(n=>'<i class="'+cls+'" style="left:'+100*(n-start+.5)/count+'%"></i>').join('');
- const row=(s,arr,match,cls,main)=>'<div class="hr-row '+(main?'current':'')+'"><span>'+s+'</span><div class="lane">'+xs(arr,cls)+xs(match,'overlap')+'</div><b>'+arr.length+'</b></div>';
- let z=row(T('Response','对应响应'),active,[],'gold',false);
- for(const m of methods)z+=row(m,access[m],access[m].filter(t=>active.includes(t)),'tick',m===policy);
- html('timelines',z+'<div class="ends mono"><span>F'+start+'</span><span>F'+(start+count-1)+'</span></div>');
- const n=access[policy].filter(t=>active.includes(t));
- txt('summaryTrack',T('Across '+count+' frames, reader '+c.reader+' responded at the point '+active.length+(active.length===1?' time. ':' times. ')+policy+' read its tile in '+access[policy].length+(access[policy].length===1?' frame. ':' frames. ')+(n.length?'The two coincide only at frame '+n[0]+'.':'The two never coincide.'),'在这 '+count+' 帧中，检测器 '+c.reader+' 有 '+active.length+' 帧在登记点响应。'+policy+' 在 '+access[policy].length+' 帧读到了所在格。'+(n.length?'只有第 '+n[0]+' 帧同时满足这两个条件。':'两者没有一次发生在同一帧。')))
-}
 const sites=['CX','JC','JX'];
 table('towerTable',[T('Weighted access','加权覆盖率'),...sites,T('Overall','总体')],['Uniform','DPP','Soft-NMS','JointCue'].map(m=>[m,...sites.map(s=>fixed(D.sites.find(r=>r.site===s&&r.method===m).pct,2)+'%'),fixed(D.tower.find(r=>r.method===m&&r.budget===2).pct,2)+'%']));
-// The tower replay indexes the same decoded frames as the fixed read plans.
-if(!window.Tower)return;
-const td=window.Tower, shaft=td.shaft, flightMethods=Object.keys(shaft), fst=7227;
-const subs=(actions,n)=>actions.filter(v=>(v>>5)===n).map(v=>v%32);
-
-let policyT='JointCue',nearCase=0,nearPolicy='JointCue',zFrame=2;
-function reel(vid,seekID,btn,last,hold,report){
- const v=$(vid),bar=$(seekID),player=$(btn);
- let value=hold,active=false,autoReturn=false,url='',task=0,objectURL='',serial=0,busy=false;
- const perFrame=typeof v.requestVideoFrameCallback==='function';
- function cancelLoop(){if(perFrame)v.cancelVideoFrameCallback(task);else cancelAnimationFrame(task)}
- function tick(){task=perFrame?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)}
- function paint(i){
-  value=Math.max(0,Math.min(last,i));bar.value=value;filled(bar);report(value,v.paused)
- }
- function position(){
-  if(!active||v.readyState===0||!v.paused)return;
-  const time=(value+.12)/25;v.currentTime=time;
-  // A basic static file server may not support byte-range requests.
-  if(!busy&&!objectURL&&location.protocol.startsWith('http')&&Math.abs(v.currentTime-time)>.05){
-   const token=serial;busy=true;
-   fetch(url).then(r=>r.blob()).then(blob=>{
-    if(token!==serial||!v.paused)return;
-    objectURL=URL.createObjectURL(blob);v.src=objectURL;v.load()
-   }).catch(()=>{}).finally(()=>{if(serial===token)busy=false})
+const captions={
+ flaking:[T('Surface damage','表面破损'),T('The damaged patch to the right of the joint is visible in ten accepted views. With two reads in frame 67, JointCue captures it in tile 5. Neither comparison method reaches it in any of the ten views.', '竖缝右侧的破损有 10 次认可的观察机会。第 67 帧里，JointCue 用两次读取中的一次选中了第 5 格。两种对照方法在这 10 次机会中均未读到破损。')],
+ hairline:[T('Fine diagonal line','斜向疑似裂缝'),T('A faint line crosses tile 11 from top to bottom. Both competing plans put their two reads in the bottom row.','第 11 格里有一道从上到下的斜向细线。两种对照方法都把两次读取用在了画面最下排。')],
+ chip:[T('Chipped surface','局部掉皮'),T('The edge of a small chip catches the light. All three methods sample the surrounding concrete, but only JointCue reads the chip itself.','这处浅色破损的上缘有明显响应。三种方法都读到了周围的墙面，只有 JointCue 读到破损所在的第 20 格。')],
+ seam:[T('Line beside a joint','缝边疑似裂缝'),T('The horizontal hairline beside the joint has one accepted view. Both controls reach tile 25 and skip the neighbouring tile 26.','竖缝旁有一条横向细线，盲评记录仅有一次认可的观察机会。两种对照都读了第 25 格，漏掉了相邻的第 26 格。')],
+ corrosion:[T('Girder corrosion','钢梁锈蚀'),T('Each method can read one tile. JointCue selects the far right of the lower flange, where the rust response covers the marked point.','这一帧只能读一格。JointCue 选了钢梁右下方的第 23 格，锈蚀响应覆盖了人工标注点。')],
+ spall:[T('Concrete spall','混凝土剥落'),T('At the right edge of the frame, part of the concrete face has broken away. Both JointCue and Soft-NMS reach it. DPP reads five columns to the left.','右侧边缘的混凝土发生剥落。JointCue 和 Soft-NMS 都命中了这处缺陷，DPP 选到左侧相隔五列的位置。')],
+ crack:[T('Bridge crack','桥面边缘裂缝'),T('All three plans read tile 14. JointCue uses its other read on tile 11, catching the thin crack just above the shadow line.','三种方法都选了第 14 格。JointCue 把另一次读取用在第 11 格，检出了阴影上方的细裂缝。')],
+ streak:[T('Rust streak','竖向锈迹'),T('A narrow trace of rust runs down the steel web. All three plans sample this frame, but only JointCue reads the marked spot in the top row.','钢梁腹板上的锈迹向下延伸。三种方法都选了这一帧，只有 JointCue 读到了第一排的登记位置。')]
+};
+const more='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const playMark='<svg viewBox="0 0 22 22" aria-hidden="true"><path d="m6 3 13 8L6 19Z" fill="currentColor"/></svg>';
+const closer=$('enlarge');
+closer.onclick=e=>{if(e.target===closer)closer.close()};
+closer.onclose=()=>html('zoom','');
+function enlarge(s,title,kind){
+ closer.className=kind;html('zoom',s);txt('zoomTitle',title);closer.showModal()
+}
+function gallery(host){
+ const wall=host.dataset.section==='tower', frames=window.FILMS[host.dataset.section];
+ const policy=['JointCue','DPP','Soft-NMS'];
+ const pick=(sel)=>host.querySelector(sel);
+ const initial=frames.findIndex(a=>a.id===location.hash.slice(1));
+ if(initial>=0)requestAnimationFrame(()=>host.parentElement.scrollIntoView());
+ host.innerHTML='<div class="thumbs">'+frames.map(a=>'<button data-id="'+a.id+'"><img src="field/'+a.id+'-tile.jpg" alt=""><span>'+captions[a.id][0]+'</span></button>').join('')+'</div><div class="mount"></div>';
+ const thumbs=Array.from(host.querySelectorAll('.thumbs button'));
+ function choose(i){
+  const a=frames[i],title=captions[a.id][0],lead=captions[a.id][1],prefix='field/'+a.id;
+  thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  const frame=T('Frame ','第 ')+a.t+T('',' 帧'),tile=T('Tile ','第 ')+a.tile+T('',' 格');
+  const fimg='<img class="base" width="'+a.w*8+'" height="'+a.h*4+'" src="'+prefix+'.jpg" alt="'+title+' · '+frame+'">';
+  const tileImg='<img class="base" width="'+a.w+'" height="'+a.h+'" src="'+prefix+'-tile.jpg" alt="'+title+' · '+tile+'">';
+  const overlay='<img class="det" src="'+prefix+'-mask.png" alt="'+T('Detector mask','检测器掩膜')+'">'+(a.point?'<i class="reg" style="left:'+100*a.point[0]/a.w+'%;top:'+100*a.point[1]/a.h+'%"></i>':'');
+  function box(c,cellClass){return '<i class="'+cellClass+'" style="left:'+c%8*12.5+'%;top:'+Math.floor(c/8)*25+'%"></i>'}
+  const region=box(a.tile,'target');
+  const readName=wall?T('Tower '+a.site,'混塔 '+a.site):a.reader==='M'?'MobileNetV3-Small':'ResNet-18';
+  const maskTitle=T('Detection','检测响应');
+  const detailTitle=T('Original tile','原始图块');
+  const info=frame+' · '+tile;
+  const count=a.reads.JointCue.length;
+  const extra=wall?'':T('The detector responds at the marked point in '+a.eligible+' of '+a.frames+' annotated frames.','人工逐点标注了 '+a.frames+' 帧，其中 '+a.eligible+' 帧在登记点上有检测响应。');
+  const top='<div class="mast"><div><strong>'+title+'</strong><span>'+readName+' &nbsp;·&nbsp; '+a.budget+T('% budget','% 预算')+'</span></div><div class="mast-rt">'+info+'</div></div>';
+  const viewport='<div class="three"><div class="movie"><div class="slab">'+T('Inspection video',wall?'近壁巡检视频':'桥梁巡检视频')+'<span>'+a.w*8+' × '+a.h*4+'</span></div><div class="still panorama">'+fimg+region+'<video muted playsinline preload="none" hidden src="'+prefix+'.mp4"></video><button class="watch"></button><button class="expand" aria-label="'+T('Enlarge frame','放大整帧')+'">'+more+'</button></div></div>'+
+  '<div><div class="slab">'+detailTitle+'<span>'+a.w+' × '+a.h+'</span></div><button class="still native" aria-label="'+T('Enlarge original tile','放大原始图块')+'">'+tileImg+'<i class="expand">'+more+'</i></button></div>'+
+  '<div><div class="slab">'+maskTitle+'<button class="switch" aria-pressed="true"></button></div><button class="still found" aria-label="'+T('Enlarge result','放大结果')+'">'+tileImg+overlay+'<i class="expand">'+more+'</i></button></div></div>';
+  const tags='<div class="symbols"><span class="targetSym">'+T('Target tile','目标格')+'</span><span class="maskSym">'+T('Detected pixels','检测像素')+'</span>'+(wall?'':'<span class="pointSym">'+T('Registered point','人工标注点')+'</span>')+'</div>';
+  const compare='<div class="plans">'+policy.map((m,j)=>{
+   const covered=a.hits[m].length>0;
+   const ids=a.reads[m];
+   const label=T(covered?'Hit':'Missed',covered?'命中':'遗漏');
+   const city=ids.map(c=>box(c,c===a.tile?'caught':'taken')).join('')+(ids.includes(a.tile)?'':box(a.tile,'missed'));
+   return '<button data-n="'+j+'" class="'+(covered?'success':'fail')+'"><div class="chart">'+fimg+city+'</div><div class="legendtext"><span>'+m+'</span><em>'+label+'</em><small>'+T(ids.length===1?'Tile ':'Tiles ','格号 ')+ids.join(' · ')+'</small></div></button>'
+  }).join('')+'</div>';
+  const stage=pick('.mount');
+  if(pick('video'))pick('video').pause();
+  stage.innerHTML=top+viewport+'<div class="storybar"><div>'+T('Same frame · ','同一帧，各读 ')+count+T(count===1?' read each':' reads each',' 格')+'</div>'+tags+'</div>'+compare+
+  '<div class="findings" aria-live="polite">'+lead+' <span>'+extra+'</span>'+(a.id==='crack'?'<a href="#method">'+T('Why tile 11? ↓','为什么选第 11 格？↓')+'</a>':'')+'</div>';
+  const film=pick('video'),screen=pick('.panorama'),play=pick('.watch'),sw=pick('.switch');
+  function reset(){
+   film.pause();film.hidden=true;screen.classList.remove('showFilm');
+   play.innerHTML=playMark+T('Play 3 s','播放 3 秒')
   }
+  reset();
+  play.onclick=()=>{
+   if(!film.hidden){reset();return}
+   for(const other of all('.mount video'))if(other!==film&&!other.hidden)other.parentElement.querySelector('.watch').click();
+   film.currentTime=0;film.muted=true;film.hidden=false;screen.classList.add('showFilm');
+   play.textContent=T('Back to frame','返回检出帧');
+   film.play().catch(()=>{reset();play.textContent=T('Retry video','重新播放')})
+  };
+  film.onended=reset;
+  pick('button.expand').onclick=()=>enlarge(fimg+region,title+' · '+info,'wide');
+  pick('.native').onclick=()=>enlarge(tileImg,title+' · '+detailTitle+' · '+info,'tileview');
+  pick('.found').onclick=()=>enlarge(tileImg+(pick('.found').classList.contains('noMask')?'':overlay),title+' · '+info,'tileview');
+  function setMask(on){
+   sw.setAttribute('aria-pressed',on);sw.textContent=on?T('Hide mask','隐藏掩膜'):T('Show mask','显示掩膜');
+   pick('.found').classList.toggle('noMask',!on)
+  }
+  sw.onclick=()=>setMask(sw.getAttribute('aria-pressed')!=='true');setMask(true);
+  stage.querySelectorAll('.plans button').forEach((b,j)=>b.onclick=()=>enlarge(b.querySelector('.chart').innerHTML,policy[j]+' · '+info+' · '+T('Selected tiles ','选中格号 ')+a.reads[policy[j]].join(', '),'wide'));
  }
- function mount(newURL,ref){
-  cancelLoop();active=false;autoReturn=false;v.pause();serial++;busy=false;
-  if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';
-  url=newURL;
-  if(url){
-   if(v.getAttribute('src')!==newURL||v.readyState===0){v.src=url;v.preload='auto';v.load()}
-   active=true;paint(ref);position()
-  }else{v.removeAttribute('src');v.load()}
-  icon(btn,false)
- }
- function set(i){autoReturn=false;v.pause();paint(i);position()}
- function loop(now,meta){
-  if(v.paused||!active)return;
-  const next=meta?Math.round(meta.mediaTime*25):Math.floor(v.currentTime*25+.0001);
-  if(value!==next)paint(next);
-  tick()
- }
- function play(restart=false){if(!active)return;autoReturn=true;if(restart||value===last){v.currentTime=0;paint(0)}v.play().catch(()=>{if(active&&v.paused)set(value)})}
- function pause(){autoReturn=false;v.pause()}
- v.onloadedmetadata=position;
- v.onplay=()=>{cancelLoop();icon(btn,true);paint(Math.floor(v.currentTime*25));tick()};
- v.onpause=()=>{cancelLoop();icon(btn,false);if(active)paint(value)};
- // Edge can emit ended when a paused user seeks within the final frame.
- v.onended=()=>{if(active&&autoReturn&&v.ended)set(hold)};
- bar.oninput=()=>set(+bar.value);
- player.onclick=()=>v.paused?play(value===hold):pause();
- player.title=T('Play or pause clip','播放或暂停');
- new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)pause()}).observe(v);
- icon(btn,false);paint(hold);
- return {mount,set,play,pause,frame:()=>value,refresh:()=>paint(value)}
-}
-const aerial=reel('towerFilm','shaftSeek','shaftPlay',199,113,(i,paused)=>{
- txt('shaftTime','F'+(fst+i));
- $('towerFilm').classList.toggle('coverStill',i===113&&paused);
- const labels=subs(shaft.JointCue.a,i);
- html('heroReads',paused?labels.map(c=>{
-  const x=c%8*200,y=(c>>3)*225;
-  return '<rect x="'+(x+2)+'" y="'+(y+2)+'" width="196" height="221" fill="#d1fc6214" stroke="#d1fc62" stroke-width="3"/><rect x="'+x+'" y="'+y+'" width="48" height="30" fill="#d1fc62"/>'+label(x+24,y+22,c,'middle',black,20)
- }).join(''):'')
-});
-aerial.mount('tower/shaft.mp4',113);
-if(safeMotion&&!location.hash&&!navigator.connection?.saveData)aerial.play(true);
-function openScene(shaftActive){
- $('film').dataset.mode=shaftActive?'tower':'bridge';
- $('openShaft').setAttribute('aria-pressed',shaftActive);
- $('openBridge').setAttribute('aria-pressed',!shaftActive);
- if(shaftActive){video.pause();aerial.set(113);if(safeMotion)aerial.play(true)}
- else{
-  aerial.pause();initial=false;autoStop=true;
-  if(video.readyState===0){video.preload='auto';video.load()}
-  if(safeMotion){targetTime=0;video.currentTime=0;video.play().catch(stopAtCrack)}
-  else stopAtCrack()
- }
-}
-$('openShaft').onclick=()=>openScene(true);$('openBridge').onclick=()=>openScene(false);
-function barRow(name,amount,fill,color){
- return '<span>'+name+'</span><i><i style="width:'+Math.min(100,fill)+'%;background:'+color+'"></i></i><b>'+amount+'</b>'
-}
-// Cumulative first reads in video order, on one axis for all four read plans.
-const runColours=['#d1fc62','#7adedb','#c6abf9','#ffbb78'];
-const runX=i=>28+1.52*(i+1),runY=n=>112-2.35*n;
-const totals=flightMethods.map(m=>{
- const hist=new Uint16Array(200);
- for(const id of shaft[m].first)hist[id>>5]++;
- for(let i=1;i<hist.length;i++)hist[i]+=hist[i-1];
- return hist
-});
-function runLines(){
- const ruler=[0,10,20,30,40].map(n=>'<path stroke="#34504a" d="M28 '+runY(n)+'H332"/><text x="19" y="'+(runY(n)+3)+'" text-anchor="end">'+n+'</text>').join('')
- +[0,2,4,6,8].map(t=>'<text text-anchor="middle" x="'+(28+38*t)+'" y="129">'+t+'s</text>').join('');
- const paths=totals.map((series,k)=>{
-  let d='M28 112',last=0;
-  series.forEach((n,i)=>{if(n!==last){d+='H'+runX(i)+'V'+runY(n);last=n}});
-  return '<path class="runCurve" d="'+d+'H332" stroke="'+runColours[k]+'" fill="none" stroke-linejoin="round"/>'
+ thumbs.forEach((b,j)=>b.onclick=()=>{
+   choose(j);
+   try{history.replaceState(null,'','#'+frames[j].id)}catch{}
+   navPosition()
  });
- html('runChart',ruler+paths.join('')+'<path id="timeMarker" stroke="#fff" stroke-width="1" stroke-dasharray="3 3" d="M0 4V113"/>'+runColours.map(c=>'<circle class="runDot" fill="'+c+'" stroke="#0b201c" stroke-width="1.4" r="3.5"/>').join(''))
+ choose(Math.max(0,initial));
 }
-runLines();
-function cumulative(i){
- const k=flightMethods.indexOf(policyT),x=runX(i);
- txt('atTime',policyT+'  ·  '+totals[k][i]);
- $('atTime').style.color=runColours[k];
- $('timeMarker').setAttribute('transform','translate('+x+',0)');
- all('#runChart .runDot').forEach((el,j)=>{
-  el.setAttribute('cx',x);el.setAttribute('cy',runY(totals[j][i]));
-  el.setAttribute('r',j===k?4.6:2.7)
- });
- $('runSeek').value=i
-}
-function highlightPlan(){
- const k=flightMethods.indexOf(policyT);
- all('#runChart .runCurve').forEach((el,j)=>{
-  el.style.opacity=j===k?1:.72;el.style.strokeWidth=j===k?2.7:1.6
- })
-}
-highlightPlan();
-
-const flight=reel('flightVideo','flightSeek','flightPlay',199,113,(i)=>{
- cumulative(i);
- const plan=shaft[policyT],cells=subs(plan.a,i),once=subs(plan.first,i);
- html('flightBoxes',lattice+cells.map(c=>rectangle(c,once.includes(c)?'':'alt',cells.length<32)).join(''));
- txt('fTime','F'+(fst+i));txt('runNow',T('Reads ','已读 ')+plan.a.filter(x=>(x>>5)<=i).length+' / 128')
-});
-$('runSeek').oninput=()=>flight.set(+$('runSeek').value);
-html('runChoices',flightMethods.map((m,k)=>'<button class="row" aria-pressed="'+(m===policyT)+'">'+barRow(m,shaft[m].first.length,100*shaft[m].first.length/45,runColours[k])+'</button>').join(''));
-all('#runChoices button').forEach((b,i)=>b.onclick=()=>{
- policyT=flightMethods[i];highlightPlan();all('#runChoices button').forEach(x=>x.setAttribute('aria-pressed',x===b));
- const next=shaft[policyT].a.map(x=>x>>5).sort((a,b)=>Math.abs(a-flight.frame())-Math.abs(b-flight.frame()))[0];
- flight.set(next)
-});
-$('stepRead').onclick=()=>{const times=shaft[policyT].a.map(x=>x>>5);flight.set(times.find(x=>x>flight.frame())??times[0])};
-function onApproach(id,fn){
- const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn()}},{rootMargin:'600px 0px'});
- io.observe($(id))
-}
-onApproach('allocation',()=>flight.mount('tower/shaft.mp4',flight.frame()));
-
-// The three clips use 75 successive frames around the displayed review.
-const nearNames=[
- T('Mark beside the bracket','支架旁的浅色细痕'),T('Edge of a vertical joint','竖缝边缘'),T('Recess at the image edge','视野边缘的凹槽'),
- T('Fixing by the cable','线缆旁的固定件'),T('Outer anchor recess','外侧锚固槽'),T('Fine surface traces','壁面细纹')
-];
-const nearNotes=[
- T('The steel bracket dominates the top of the frame. The reviewer marked a much fainter line at lower right. Each method could read only one tile.','上方的钢支架轮廓很强，登记细节却是右下角的一道浅色细痕。三种方法各自只有一个读取名额。'),
- T('Two of the three reads follow the central fittings. JointCue spends its third read lower down, along the narrow vertical joint.','三个名额中有两个落在画面中部的构件附近。JointCue 的第三次读取沿竖缝向下，覆盖了登记的接缝边缘。'),
- T('Part of the fitting is already leaving the image. The only available read goes to the leftmost column, just before the adjacent black cable.','固定件已有一部分移出视野。JointCue 把这帧的唯一名额用在最左列，读到了黑色索束旁剩下的局部。'),
- T('A thin horizontal line crosses the wall. At this instant, the marked view of the fixing fits in a single tile just below it.','细线横穿塔壁，登记的连接部位位于它下方。此刻只有一个检测名额。'),
- T('The recess on the right competes with a more central anchor. The marked location falls on the outer side of the vertical seam.','靠右的凹槽和画面中间的锚固部位同时出现。人工登记位置在竖向接缝外侧。'),
- T('Several pale traces cross the concrete. Both controls select an adjacent area. JointCue includes the tile marked by the reviewer.','混凝土表面有多道浅纹。两个空间对照都读到了相邻区域，JointCue 的选区包含了登记格。')
-];
-const clipNames=['brace','joint','socket'];
-function cropTile(c,i){
- const x=c%8*100,y=(c>>3)*100;
- return '<img src="tower/view'+i+'.webp" style="left:-'+x+'%;top:-'+y+'%" alt="'+nearNames[i]+'">'
-}
-function nearFrame(i,stopped){
- const o=td.cases[nearCase],n=nearCase<3?i:0,ref=n===o.at,showVideo=nearCase<3&&(!ref||!stopped);
- const rr=subs(o.reads[nearPolicy],n);
- $('nearVid').classList.toggle('visible',showVideo);
- txt('nearTime','F'+(o.t+n-o.at));
- html('nearBoxes',lattice+rr.map(c=>rectangle(c,'',true)).join('')+(ref?rectangle(o.cell,'gt',false):''));
- txt('readStatus',ref?(rr.includes(o.cell)?T('Reviewed tile reached','读到登记格'):T('Reviewed tile missed','未读到登记格')):T('Reads in frame ','本帧读取 ')+rr.length);
- $('readStatus').className=ref?(rr.includes(o.cell)?'yes':'no'):'';
- if(nearCase<3)all('#tStrip button').forEach((b,k)=>b.classList.toggle('active',i===k+35))
-}
-const near=reel('nearVid','nearSeek','nearPlay',74,37,nearFrame);
-$('nearJump').onclick=()=>near.set(37);
-let nearMounted=false;
-function nearView(i,restart){
- nearCase=i;const o=td.cases[i];
- all('#tTabs button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
- txt('tName',nearNames[i]);txt('tTag',T('SITE ','现场 ')+o.site+'   /   F'+o.t+'   /   2%');
- $('nearImg').src='tower/view'+i+'.webp';$('nearImg').alt=nearNames[i];
- $('nearNav').hidden=i>=3;$('fiveTower').hidden=i>=3;
- html('nearDetail',i<3?'<img class="native" src="tower/local'+i+'-2.webp" alt="'+nearNames[i]+'">':cropTile(o.cell,i));
- txt('cropTag',T('REVIEWED FRAME ','登记帧 ')+'F'+o.t+'  /  '+tileName(o.cell));
- txt('tText',nearNotes[i]);
- html('tLedger',methods.map(m=>{
-  const cc=subs(o.reads[m],o.at);
-  return '<div class="'+(m===nearPolicy?'lit':'')+'"><b>'+m+'</b><span class="mono">'+cc.join(' · ')+'</span><strong class="'+(cc.includes(o.cell)?'yes':'no')+'">'+(cc.includes(o.cell)?T('Read','读到'):T('Miss','遗漏'))+'</strong></div>'
- }).join(''));
- if(i<3){
-  html('tStrip',Array.from({length:5},(_,k)=>'<button><img alt="F'+(o.t+k-2)+'" src="tower/local'+i+'-'+k+'.webp" loading="lazy"><span class="mono">F'+(o.t+k-2)+'</span></button>').join(''));
-  all('#tStrip button').forEach((b,k)=>b.onclick=()=>{near.set(35+k);showTile(k)})
+function jumpToCase(){
+ const thumb=all('.thumbs button').find(b=>b.dataset.id===location.hash.slice(1));
+ if(thumb){
+  if(thumb.getAttribute('aria-pressed')!=='true')thumb.click();
+  thumb.closest('section').scrollIntoView()
  }
- if(nearMounted&&restart)near.mount(i<3?'tower/'+clipNames[i]+'.mp4':'',37);
- if(i<3)near.set(37);else nearFrame(0,true)
 }
-function showTile(k){
- zFrame=k;near.pause();const i=nearCase,o=td.cases[i];
- txt('zoomTag',nearNames[i]+' · F'+(o.t+k-2)+' · '+tileName(o.cell));
- html('zoomBody','<div class="nearCrop">'+(i<3?'<img class="native" src="tower/local'+i+'-'+k+'.webp" alt="'+nearNames[i]+'">':cropTile(o.cell,i))+'</div>');
- $('zoomNav').hidden=i>=3;txt('tIndex',(k+1)+' / 5');$('tPrev').disabled=k===0;$('tNext').disabled=k===4;
- if(!$('tZoom').open)$('tZoom').showModal()
+function menuOpen(open){$('links').classList.toggle('opened',open);$('navbtn').setAttribute('aria-expanded',open)}
+$('navbtn').onclick=()=>menuOpen(!$('links').classList.contains('opened'));
+all('#links a, .identity').forEach(a=>a.onclick=()=>menuOpen(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menuOpen(false)});
+const links=all('#links a');
+all('.plates').forEach(gallery);
+addEventListener('hashchange',jumpToCase);
+function navPosition(){
+ const current=links.filter(a=>$(a.hash.slice(1)).getBoundingClientRect().top<=145).pop();
+ links.forEach(a=>a.classList.toggle('active',a===current));
+ const plate=current&&$(current.hash.slice(1)).querySelector('.thumbs button[aria-pressed=true]');
+ $('lang').href=T('zh.html','index.html')+(plate?'#'+plate.dataset.id:current?.hash||'')
 }
-$('detailZoom').onclick=()=>{near.set(37);showTile(2)};
-$('dismissTile').onclick=()=>$('tZoom').close();
-$('tZoom').onclick=e=>{if(e.target===$('tZoom'))$('tZoom').close()};
-$('tPrev').onclick=()=>showTile(zFrame-1);$('tNext').onclick=()=>showTile(zFrame+1);
-$('tZoom').onkeydown=e=>{if(nearCase<3&&e.key==='ArrowLeft')$('tPrev').click();if(nearCase<3&&e.key==='ArrowRight')$('tNext').click()};
-html('tTabs',td.cases.map((v,i)=>'<button><img src="tower/view'+i+'.webp" alt="" loading="lazy"><span><small>'+v.site+'</small>'+nearNames[i]+'</span></button>').join(''));
-all('#tTabs button').forEach((b,i)=>b.onclick=()=>{nearMounted=true;nearView(i,true)});
-toggle('tMethods',methods.map(m=>[m,m]),nearPolicy,k=>{nearPolicy=k;nearView(nearCase,false)});
-onApproach('nearby',()=>{if(!nearMounted){nearMounted=true;nearView(nearCase,true)}});
-
-// Compare human access and detector runs separately, even when the budgets match.
-function towerResults(b){
- const rows=D.tower.filter(r=>r.budget===b),runs=td.runs.filter(r=>r.budget===b);
- const get=(data,m,d)=>data.find(r=>r.method===m&&(!d||d===r.duration));
- const human=get(rows,'JointCue'),humanD=get(rows,'DPP'),r=get(runs,'JointCue','all'),rd=get(runs,'DPP','all');
- const by=d=>get(runs,'JointCue',d).hits-get(runs,'DPP',d).hits;
- const head=(n,s)=>'<div class="twBig"><b>'+n+'</b><span>'+s+'</span></div>';
- html('humanKey',head(fixed(human.pct,2)+'%',T('Weighted access','加权覆盖率')));
- html('runKey',head(r.hits.toLocaleString('en-US'),T('of 14,934 runs','/ 14,934 段')));
- const controls=['Uniform','Katna','AliceVision','CTVSum','Facility','MMR','Soft-NMS','DPP','JointCue'];
- function list(fn,fmt){
-  const data=controls.map(n=>[n,fn(n)]).sort((a,b)=>b[1]-a[1]);
-  return data.map(([n,v])=>'<div class="row '+(n==='JointCue'?'ours':'')+'">'+barRow(n,fmt(v),100*v/data[0][1],n==='JointCue'?green:n==='DPP'?'#528098':'#acbdb7')+'</div>').join('')
- }
- html('humanPlot',list(n=>get(rows,n).pct,n=>fixed(n,2)+'%'));
- html('runPlot',list(n=>get(runs,n,'all').hits,n=>n.toLocaleString('en-US')));
- const pp=plus(fixed(human.pct-humanD.pct,2));
- txt('humanDesc',T('JointCue reached '+human.hit+' of 479 review items. After applying the survey weights, its difference from DPP was '+pp+' percentage points.','JointCue 读到 479 条中的 '+human.hit+' 条。按分层抽样权重计算，相对 DPP 的差值为 '+pp+' 个百分点。'));
- txt('runDesc',T('The difference from DPP was ','与 DPP 相比，覆盖的响应段数变化为 ')+plus(r.hits-rd.hits)+T(' runs. Responses lasting 1–3 frames contributed ',' 段，其中持续 1–3 帧的响应段 ')+plus(by('short'))+T(' and longer runs contributed ','，更长的响应段 ')+plus(by('longer'))+T('.','。'))
-}
-toggle('tBud',[[1,'1%'],[2,'2%'],[4,'4%']],2,towerResults);
-
+addEventListener('scroll',navPosition,{passive:true});navPosition();
 })();

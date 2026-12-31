@@ -3,227 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JointCue — Fusing native detail and low-resolution previews for budgeted video inspection</title>
-<meta name="description" content="Explore the interior of a hybrid wind turbine tower in 3D. Replay what JointCue reads in inspection videos from wind towers, bridges and roads under a fixed budget.">
-<meta property="og:title" content="JointCue · Where should a detector look in a 4K video?">
-<meta property="og:description" content="Step inside a wind turbine tower, compare results on 207 registered bridge tracks and explore road masks.">
+<title>JointCue · Fusing native detail and low-resolution previews for budgeted video inspection</title>
+<meta name="description" content="How a detector finds damage in close-range wind turbine tower and bridge video. Compare recorded tile selections and inspect the matching pixels.">
+<meta property="og:image" content="https://li7forward.github.io/jointcue/field/cover.jpg">
+<meta property="og:title" content="JointCue · Video inspection at native resolution">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://li7forward.github.io/jointcue/">
-<meta property="og:image" content="https://li7forward.github.io/jointcue/tower/poster.jpg">
-<meta name="theme-color" content="#fafbf7">
+<link rel="canonical" href="https://li7forward.github.io/jointcue/">
 <link rel="alternate" hreflang="en" href="https://li7forward.github.io/jointcue/">
-<link rel="alternate" hreflang="zh" href="https://li7forward.github.io/jointcue/zh.html">
-<link rel="icon" href="mark.svg">
-<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tower/tower.css">
-<script defer src="data.js"></script><script defer src="tower/records.js"></script><script defer src="app.js?v=shaft-playback"></script><script defer src="tower/cloud.js"></script>
+<link rel="alternate" hreflang="zh-CN" href="https://li7forward.github.io/jointcue/zh.html">
+<link rel="icon" type="image/svg+xml" href="mark.svg?v=wall">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope.woff2">
+<link rel="preload" as="image" href="field/flaking.jpg">
+<link rel="stylesheet" href="style.css?v=wall1">
+<script defer src="data.js?v=wall1"></script>
+<script defer src="field/evidence.js"></script>
+<script defer src="app.js?v=wall1"></script>
 </head>
 <body id="top">
-<a class="skip" href="#paper">Skip the film</a>
-<header>
- <nav class="wrap">
-  <a class="brand" href="#top"><img src="mark.svg" alt="" width="30" height="30">JointCue</a>
-  <div id="menu">
-   <a href="#paper">Paper</a><a href="#towers">Towers</a><a href="#method">Method</a><a href="#cases">Bridges</a><a href="#results">Results</a><a href="#beyond">Roads</a><a href="#resources">Resources</a>
-  </div>
-  <div class="utils"><a href="zh.html" id="lang" lang="zh">中文</a><a class="person" href="../#research">Qi Li <span>↗</span></a>
-  <button id="burger" aria-expanded="false" aria-controls="menu" aria-label="Navigation"><i></i><i></i></button></div>
- </nav>
- <div id="progress"></div>
-</header>
+<a class="skip" href="#towers">Skip to field examples</a>
+<div class="dock">
+<nav class="wrap barline" aria-label="Project navigation">
+<a class="identity" href="#top">Joint<span>Cue</span></a>
+<div id="links"><a href="#towers">Towers</a><a href="#cases">Bridges</a><a href="#method">Method</a><a href="#results">Results</a><a href="#beyond">Roads</a><a href="#resources">Data</a></div>
+<a id="lang" href="zh.html" lang="zh-CN">中文</a>
+<button id="navbtn" aria-controls="links" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</nav></div>
 <main>
-<section id="film" data-mode="tower" aria-label="Inspection films">
- <div class="film-tabs" aria-label="Inspection scene">
-  <button id="openShaft" aria-pressed="true">Wind tower</button>
-  <button id="openBridge" aria-pressed="false">Bridge</button>
- </div>
- <div id="shaftHero">
-  <div class="shaft-frame">
-   <video id="towerFilm" src="tower/shaft.mp4" poster="tower/poster.jpg" preload="metadata" playsinline muted aria-label="Looking along the shaft of a wind turbine tower"></video>
-   <div class="shade"></div>
-   <svg id="heroReads" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-   <div class="shot mono"><i></i> FIELD FOOTAGE &nbsp; / &nbsp; TOWER JX</div>
-  </div>
-  <div class="hero-copy"><div class="mono superline">MULTI-RESOLUTION VIDEO INSPECTION</div>
-   <div class="hero-name">Joint<span>Cue</span></div>
-   <p>Eight seconds inside a wind turbine tower.<br>6,400 tiles in view. A budget of 128 reads.</p>
-  </div>
-  <div class="transport">
-   <button id="shaftPlay" class="round" aria-label="Play the tower video"></button>
-   <span id="shaftTime" class="mono">F7340</span>
-   <div class="bar"><input type="range" id="shaftSeek" min="0" max="199" value="113" aria-label="Tower film, frame"></div>
-   <a href="#towers" class="mono towerLink">Explore the tower ↘</a>
-   <a href="#paper" class="down" aria-label="Read the paper overview">↓</a>
-  </div>
- </div>
- <div id="screen">
-  <video id="video" preload="none" playsinline muted poster="media/b0.webp" src="media/bridge.mp4" aria-label="Bridge 0036, inspection video excerpt without audio"></video>
-  <div class="shade"></div>
-  <svg id="overlay" aria-hidden="true"></svg>
-  <div class="shot mono"><i></i> FIELD FOOTAGE &nbsp;/&nbsp; BRIDGE 0036</div>
-  <div id="lens">
-   <div class="crop"><img src="media/b0-2.webp" alt="Close-up of the registered crack"><i class="pin"></i></div>
-   <div class="mono">CRACK &nbsp;·&nbsp; F1096 <b>TILE 11</b></div>
-  </div>
- </div>
- <div class="hero-copy">
-  <div class="mono superline">MULTI-RESOLUTION VIDEO INSPECTION</div>
-  <div class="hero-name">Joint<span>Cue</span></div>
-  <p>A crack moves across the frame.<br>Which part of the image gets a closer look?</p>
- </div>
- <div class="transport">
-  <button id="play" class="round" aria-label="Play"></button>
-  <span id="vtime" class="mono">F1096</span>
-  <div class="bar"><input type="range" id="scrub" min="0" max="141" value="64" aria-label="Scrub the bridge clip"><b></b></div>
-  <button id="jump" class="mono">Go to the crack <span>↖</span></button>
-  <a href="#paper" class="down" aria-label="Read the paper overview">↓</a>
- </div>
+<div class="intro wrap" id="paper">
+<h1><span>JointCue</span> · Fusing native detail and low-resolution previews for budgeted video inspection</h1>
+<div class="affiliation"><a href="../#research">Qi Li ↗</a> <i></i> Shandong University</div>
+</div>
+<div id="film"></div><div id="nearby"></div>
+<section id="towers" class="story wrap">
+<h2><b>1</b>Hybrid wind towers at close range</h2>
+<div id="walls" class="plates" data-section="tower"></div>
+<div class="summarybox"><div><h3>Three sites, 479 reviewed details</h3>
+<p>At a 2% budget, JointCue reached 119 details and DPP reached 111. JointCue gained 33 and lost 25, with higher weighted coverage at each site.</p></div><div id="towerTable"></div></div>
+<details><summary>What counts as a tower hit?</summary><div class="notes">
+<p>Reviewers judged 479 of 600 sampled details inspectable, including both damage and normal construction features. We count each item once if a read falls in its accepted frame and tile set. The four examples show damage or suspected cracks. We replayed the detector on the selected tiles and matched the archived positive pixel counts.</p>
+<p>The table weights each item by its sampling stratum. The paired difference from DPP is +1.84 percentage points across 34 source groups (95% interval −2.20 to +5.40). The native input alone scored 18.79% here. Bridge results below use point-level matches to measure defect detection.</p></div></details>
 </section>
-<section id="paper" class="wrap paper">
- <div class="eyebrow"><i></i>RESEARCH PROJECT &nbsp; / &nbsp; MANUSCRIPT IN PREPARATION</div>
- <h1>Fusing native detail and low-resolution previews for <em>budgeted video inspection</em></h1>
- <p class="by">Project contact &nbsp;<a href="../">Qi Li ↗</a> &nbsp; · &nbsp; Shandong University</p>
- <p class="lead">A 4K camera can record far more detail than a detector can afford to process. JointCue combines fine image structure with a small colour preview to decide where to spend each read. A previous read counts only as far as the evidence holds up between the two frames.</p>
- <div class="actions"><a href="#towers" class="primary">Explore the 3D scan <span>↓</span></a><a href="#try">Try selecting a tile <span>↓</span></a><a href="#results">Compare results <span>↘</span></a><a href="#resources">Data &amp; notes <span>↘</span></a></div>
- <div class="factline">
-  <div><b>31,147</b><span>bridge frames timed</span></div>
-  <div><b>207</b><span>registered bridge tracks</span></div>
-  <div><b>479</b><span>reviewed tower details</span></div>
-  <div><b>2%</b><span>main tile budget</span></div>
- </div>
+<div id="try"></div>
+<section id="cases" class="story wrap">
+<h2><b>2</b>Point-matched bridge defects</h2>
+<p class="introline">At 2% with ResNet-18, JointCue detected <strong>70 of 207</strong> registered tracks. DPP detected 61 and uniform sampling 54. Each match requires a response at the marked point in the selected frame.</p>
+<div id="bridges" class="plates" data-section="bridge"></div>
+<details><summary>How are the cases compared?</summary><div class="notes"><p>The examples highlight different choices under identical read counts. For each track we compare every marked frame with the stored detector response and each method’s read plan. A track counts once, even if several frames match. The totals cover the full registered set. The point inventory is incomplete, so the percentages refer to registered tracks.</p><p><a href="field/examples.csv" download>Download the case comparisons ↓</a></p></div></details>
 </section>
-<section id="towers" class="night">
- <div class="wrap pad">
-  <div class="kicker">01 <i></i> WIND TURBINE INSPECTION &nbsp; / &nbsp; THREE SITES</div>
-  <div class="split"><h2>Inside a hybrid<br><em>wind tower.</em></h2>
-  <p>Long cables and ladder rails repeat up the shaft. A fine mark beside a bracket may occupy only one corner of a frame. Explore a laser scan of the interior, then see where the video detector spent its reads.
-   <span class="tower-jump"><a href="#allocation">Read plans ↘</a><a href="#nearby">Close-ups ↘</a><a href="#towerEvidence">Field results ↘</a></span></p></div>
-  <div id="geometry">
-   <div class="cloud-top"><span class="mono"><i></i>TOWER JX &nbsp; / &nbsp; LIDAR</span><div id="viewMode" class="toggle"></div></div>
-   <div class="space">
-    <div class="elevation">
-     <canvas id="shaftProfile" aria-label="Full height profile of the local scan"></canvas>
-     <span class="mono upper">104 m</span><span class="mono lower">2.5 m</span>
-     <i id="hBand"></i>
-    </div>
-    <div id="scene">
-     <canvas id="cloud" tabindex="0" aria-label="Rotate the LiDAR with the arrow keys or drag. Use the height slider to inspect another level."></canvas>
-     <div class="scaletag mono" id="scanWindow"></div>
-     <div id="cloudWait" class="mono">Loading measured points…</div>
-     <div class="cloud-guide mono">Drag to rotate &nbsp; ↔</div>
-     <div class="cloud-buttons">
-      <button id="spin" aria-label="Rotate automatically">↻</button>
-      <button id="zero" aria-label="Reset view">⌖</button>
-     </div>
-    </div>
-   </div>
-   <div class="alt-control"><label for="height">Local height</label><input type="range" min="8" max="98.5" step=".5" value="11" id="height"><output class="mono" id="hNow" for="height">11.0 m</output></div>
-   <div class="cloud-key"><span><i></i>Close to the fitted wall</span><span><i></i>Farther toward the interior</span><span id="scanCount" class="mono"></span></div>
-  </div>
-  <p class="caption">This view uses 561,355 sampled returns from a 4.39 million-point scan. Colours encode distance inward from the fitted wall. LiDAR shows the inspection setting. JointCue makes its selections from video alone.</p>
-  <details><summary>How to read the point cloud</summary>
-  <div class="notes"><p>The side profile marks the 11 m band shown in the large view. Drag the slider between the lower and upper shaft. The axial view looks along the shaft. The unfolded view maps angle to horizontal position and local height to vertical position.</p><p>We centred the JX scan on fitted cross-sections and retained one measured return per occupied 9 cm voxel near the wall. The local heights describe scan coordinates. The video examples below have their own frame indices and are not projected onto the cloud.</p></div></details>
-  <div id="allocation">
-   <div class="eyebrow">REPLAY &nbsp; / &nbsp; 8 SECONDS AT 25 FPS</div>
-   <h3>Where did the 128 reads go?</h3>
-   <p>Replay the opening clip one frame at a time. Each outline marks a detector call. The curves count the first read in each continuous response at a fixed screen location. Drag the time axis to compare the four methods.</p>
-   <div class="allocation-body">
-    <div>
-     <div class="panel-video" id="flight"><video id="flightVideo" preload="none" muted playsinline src="tower/shaft.mp4" poster="tower/poster.jpg" aria-label="Tower inspection clip with recorded reads"></video><div id="flightBoxes"></div></div>
-     <div class="flight-bar"><button class="round" id="flightPlay"></button><span class="mono" id="fTime"></span><input id="flightSeek" type="range" min="0" max="199" value="113" aria-label="Frame in tower window"><button id="stepRead" title="Next read">Next read →</button></div>
-     <div class="runLegend"><span>First in a run</span><span>Other reads</span><span id="runNow"></span></div>
-    </div>
-    <div class="run-board">
-     <div class="mono">FULL CLIP &nbsp; / &nbsp; RUNS COVERED</div>
-     <div id="runChoices"></div>
-     <div class="chartGroup">
-      <div class="trendTitle"><span>Cumulative runs</span><span id="atTime" class="mono"></span></div>
-      <div class="lineControl">
-       <svg id="runChart" viewBox="0 0 344 135" aria-hidden="true"></svg>
-       <input id="runSeek" type="range" min="0" max="199" step="1" value="113" aria-label="Scrub the cumulative coverage chart">
-      </div>
-     </div>
-     <p>Select a method to jump to its nearest read. All four spend 128 calls. JointCue, DPP and Soft-NMS share identical quotas on the same 86 frames. Uniform reads four whole frames.</p>
-    </div>
-   </div>
-   <p class="caption">The reference contains 113 continuous response runs at fixed screen locations. The replay follows video time. The selector can compare frames across the full block before it commits to a read.</p>
-  </div>
- </div>
-</section>
-<section id="nearby" class="tower-cases"><div class="wrap pad">
- <div class="kicker">02 <i></i> TOWER FIELD NOTES &nbsp; / &nbsp; BLIND REVIEW</div>
- <div class="split"><h2>Small details, <br><em>seen up close.</em></h2>
- <p>A reviewer identified one region in each example. Switch between the six locations. Compare the chosen tiles and enlarge the one the reviewer marked.</p></div>
- <div id="tTabs"></div>
- <div class="tower-lab">
-  <div class="tTitle"><div><div id="tTag" class="mono"></div><h3 id="tName"></h3></div><div id="tMethods" class="toggle"></div></div>
-  <div class="near-grid">
-   <div>
-    <div class="panel-video" id="nearShot">
-     <img id="nearImg" src="tower/view0.webp" alt="Detail from a tower inspection" loading="lazy">
-     <video id="nearVid" playsinline muted preload="none" aria-label="Close-range inspection clip"></video>
-     <div id="nearBoxes"></div>
-    </div>
-    <div class="flight-bar" id="nearNav"><button class="round" id="nearPlay"></button><span class="mono" id="nearTime"></span><input id="nearSeek" type="range" min="0" max="74" value="37" aria-label="Close-range frame"><button id="nearJump">Reviewed frame ↖</button></div>
-    <div class="nearKey"><span>Reviewed tile</span><span>Selected tiles</span><span id="readStatus"></span></div>
-   </div>
-   <div id="detailPanel">
-    <button id="detailZoom" aria-label="Enlarge the reviewed tile"><div class="nearCrop" id="nearDetail"></div><b>↗</b></button>
-    <div class="mono" id="cropTag"></div>
-   </div>
-  </div>
-  <div class="outcome"><p id="tText"></p><div id="tLedger"></div></div>
-  <div id="fiveTower"><div class="strip-title"><b>Same tile, five successive frames</b><span>Select a frame to inspect ↗</span></div><div id="tStrip"></div></div>
- </div>
- <p class="caption">Six examples where JointCue reached a reviewed detail missed by both spatial controls. Gold marks the accepted cell in the displayed reference frame. The other frames provide visual context. The full sample is reported below.</p>
- <dialog id="tZoom"><div class="pop-head"><span id="zoomTag"></span><button id="dismissTile" aria-label="Close">×</button></div><div id="zoomBody"></div><div class="pop-foot" id="zoomNav"><button id="tPrev" aria-label="Previous">←</button><span id="tIndex"></span><button id="tNext" aria-label="Next">→</button></div></dialog>
- <div id="towerEvidence">
-  <div class="kicker">FIELD RESULTS &nbsp; / &nbsp; THREE BUDGETS</div>
-  <div class="tower-sum">
-   <h3>What reached the inspector?</h3><div id="tBud" class="toggle"></div>
-  </div>
-  <div class="comparison">
-   <article><div class="mono">HUMAN REVIEW &nbsp; / &nbsp; 45 WINDOWS</div><div id="humanKey"></div><div id="humanPlot"></div><p id="humanDesc"></p></article>
-   <article><div class="mono">DETECTOR RESPONSES &nbsp; / &nbsp; 135 WINDOWS</div><div id="runKey"></div><div id="runPlot"></div><p id="runDesc"></p></article>
-  </div>
-  <div class="tower"><div><div class="eyebrow">SITE BREAKDOWN &nbsp; / &nbsp; 2%</div><h3>Ahead of DPP at all three sites</h3>
-   <p>At 2%, JointCue reached 33 items that DPP missed and gave up 25 that DPP reached. The weighted difference was +1.84 percentage points across the three sites. Native detail alone reached 18.79%, an advantage on these walls.</p></div><div id="towerTable"></div></div>
-  <details><summary>Review protocol and uncertainty</summary><div class="notes">
-  <p>Of 600 stratified blind review items, 479 were inspectable. A hit requires reading the marked cell at an accepted time. We weight items by their sampling strata. Eligible items include normal construction details. At 2% the paired 95% interval against DPP spans −2.20 to +5.40 points over 34 source groups.</p>
-  <p>The separate detector study spans 26,986 frames. A run continues while the same screen cell remains positive. We count each run once and split at three frames. The count measures access to detector responses. Bridge tracks below provide the point-matched detection test.</p>
-  </div></details>
- </div>
-</div></section>
-
-<section id="try" class="tint">
- <div class="wrap pad">
-  <div class="kicker">03 <i></i> THE SELECTION PROBLEM</div>
-  <div class="split">
-   <h2>One read. <br><em>Thirty-two tiles.</em></h2>
-   <p>Pick the tile you would send to the detector. A gold point will reveal the registered location. Each round shows one real bridge frame. You get one guess. The recorded policy may have more than one read.</p>
-  </div>
-  <div class="game">
-   <div class="gamephoto"><img width="1600" height="844" style="height:auto" id="gamepic" src="media/b6.webp" loading="lazy" alt="Choose a tile in this bridge photograph"><div class="grid" id="gamegrid"></div><div id="mark"></div></div>
-   <div class="gamecard">
-    <div class="mono" id="round"></div>
-    <h3 id="task"></h3>
-    <div id="pips"></div>
-    <div id="answer" aria-live="polite"></div>
-    <button id="next"></button>
-   </div>
-  </div>
- </div>
-</section>
+<dialog id="enlarge"><form method="dialog"><button aria-label="Close">×</button></form><div id="zoom"></div><div id="zoomTitle"></div></dialog>
+<div id="allocation"></div>
 <section id="method" class="wrap pad">
- <div class="kicker">04 <i></i> HOW JOINTCUE WORKS</div>
- <div class="split">
-  <h2>A second look, <br><em>when it counts.</em></h2>
-  <p>At frame 1096, two tiles can be read. Tile 14 has already taken one place. Watch the last place switch between tiles 12 and 11 as the method accounts for earlier choices.</p>
+  <div class="split">
+  <h2><b>3</b>How JointCue selects a tile</h2>
+  <p>In the <a class="case-link" href="#crack">bridge crack example</a>, frame 1096 has two reads. All three methods select tile 14. Why does JointCue spend the second read on tile 11 when tile 12 has a higher score?</p>
  </div>
  <div class="walk">
   <div class="stick">
    <div class="figuretop mono"><span>BRIDGE 0036 &nbsp; / &nbsp; F1096</span><span id="layerName"></span></div>
-   <div class="scope"><img src="media/b0.webp" width="2048" height="1080" style="height:auto" loading="lazy" alt="Bridge frame overlaid by the recorded score in each tile"><div class="grid" id="scoreGrid"></div><div id="scoreMark"></div></div>
+   <div class="scope"><img src="field/crack.jpg" width="2048" height="1080" style="height:auto" loading="lazy" alt="Bridge frame overlaid by the recorded score in each tile"><div class="grid" id="scoreGrid"></div><div id="scoreMark"></div></div>
    <div class="key"><span>0</span><i></i><span id="maxScore">1</span><span class="spacer"></span><span>Higher score ↗</span></div>
    <div id="tileDetail"></div>
   </div>
@@ -248,8 +85,7 @@
  </details>
 </section>
 <section class="night" id="block"><div class="wrap pad">
- <div class="kicker">05 <i></i> THE FULL DECISION BLOCK</div>
- <div class="split"><h2>204 frames. <br><em>128 reads.</em></h2>
+  <div class="split"><h2><b>4</b>Allocating 128 reads across 204 frames</h2>
  <p>A greyscale preview estimates how long each response may last and sets a read count per frame. JointCue then allocates those places across the grid. Drag the slider to replay the actual selection order. Each gold dot costs one detector call.</p></div>
  <div class="field-head"><div class="toggle" id="fieldToggle"></div><div class="mono" id="fieldNow"></div></div>
  <div class="field-view"><span class="vert mono">TILE</span><div class="yrule mono"><span>0</span><span>8</span><span>16</span><span>24</span><span>31</span></div><canvas id="map" width="1224" height="320" aria-label="32 tiles by 204 frames with selected locations"></canvas></div>
@@ -257,33 +93,9 @@
  <div class="field-foot"><button class="round" id="mapPlay" aria-label="Replay the selections"></button><input id="count" type="range" min="1" max="128" value="73" aria-label="Number of selections"><strong id="nReads" class="mono"></strong></div>
  <div class="field-desc"><span>Darker cells have lower scores. Select 1096 to jump to the crack.</span><span>Frame number →</span></div>
 </div></section>
-<section id="cases" class="wrap pad">
- <div class="kicker">06 <i></i> BRIDGE CASEBOOK</div>
- <div class="split"><h2>Right frame. <br><em>Right tile?</em></h2><p>Switch between three policies that receive exactly the same number of reads in each frame. The gold ring follows a registered point. Outlined tiles show where each policy actually sent the detector.</p></div>
- <div id="caseTabs"></div>
- <div class="gallery">
-  <div class="gallery-head"><div id="caseTitle"></div><div class="toggle" id="caseMethod"></div></div>
-  <div class="casebody">
-   <div class="casephoto"><img id="caseImage" loading="lazy" src="media/b0.webp" alt="Full inspection image"><div id="caseBoxes"></div></div>
-   <div class="caseinfo"><div id="caseStats" aria-live="polite"></div><p id="caseNote"></p></div>
-  </div>
-  <div class="strip-title"><b>Five consecutive crops</b><span>Select a crop to enlarge ↗</span></div>
-  <div id="strip"></div>
-  <div class="filmkey"><span><i class="dot"></i>Reader responded at the point</span><span><i class="open"></i>No response</span><span><i class="outline"></i>Tile read</span></div>
-  <div class="history">
-   <h3>The entire registered track</h3>
-   <p id="summaryTrack"></p>
-   <div id="timelines"></div>
-   <div class="filmkey"><span><i class="dot gold"></i>Positive at point</span><span><i class="dot tick"></i>Registered tile read</span><span><i class="dot"></i>Both in one frame</span></div>
-  </div>
- </div>
- <p class="caption">Five illustrative gains and one miss, selected to explain the decisions. Each strip follows the point over five frames. The full image shows the centre frame. A track hit requires at least one read at the registered position with a matching detector response anywhere along that track.</p>
-</section>
-<dialog id="zoom"><div class="pop-head"><span id="poplabel" class="mono"></span><button id="close" aria-label="Close">×</button></div><div class="crop" id="large"></div><div class="pop-foot"><button id="prev" aria-label="Previous frame">←</button><span id="poptext"></span><button id="forward" aria-label="Next frame">→</button></div></dialog>
 <section class="tint" id="results"><div class="wrap pad">
- <div class="kicker">07 <i></i> BRIDGE EXPERIMENT</div>
- <div class="split"><h2>More tracks at the <em>same budget.</em></h2>
- <p>JointCue recorded the most matched tracks at all six budget and reader combinations. The closest spatial control was DPP. Switch the reader or budget to see the size of the difference.</p></div>
+  <div class="split"><h2><b>5</b>Bridge detection across three budgets</h2>
+ <p>JointCue detected the most registered tracks at all six combinations of budget and detector. DPP and Soft-NMS used the same scores and the same number of reads in each frame.</p></div>
  <div class="board">
   <div class="settings"><div class="toggle" id="readerToggle"></div><div class="toggle" id="budgetToggle"></div></div>
   <div class="scorecard">
@@ -303,8 +115,7 @@
  </div>
 </div></section>
 <section id="beyond" class="wrap pad">
- <div class="kicker">08 <i></i> ROAD INSPECTION &nbsp; / &nbsp; 123 TEST CLIPS</div>
- <div class="split"><h2>From towers <br><em>to roads.</em></h2><p>We kept the tower-trained selector fixed on an independent road dataset. With a single frame’s budget, JointCue touched the pothole in 15.04 frames per clip on average. Uniform captured more of the pothole at once. The masks let us measure both outcomes.</p></div>
+  <div class="split"><h2><b>6</b>Pothole coverage in 123 road videos</h2><p>We kept the tower-trained selector fixed on an independent road dataset. With a single frame’s budget, JointCue touched the pothole in 15.04 frames per clip on average. Uniform captured more of the pothole at once. The masks let us measure both outcomes.</p></div>
  <div class="road">
   <div class="road-view">
    <div id="roadShot"><img src="media/r24.webp" loading="lazy" id="roadPic" alt="Road surface and pothole"><canvas width="600" height="600" id="mask"></canvas><div id="roadBoxes"></div><span class="mono" id="roadNo"></span></div>
@@ -318,16 +129,16 @@
 </section>
 </main>
 <footer id="resources" class="night"><div class="wrap">
- <div class="kicker">09 <i></i> RESOURCES</div>
- <h2>Explore the <em>measurements.</em></h2>
+  <h2><b>7</b>Data and materials</h2>
  <div class="downloads">
+  <a href="field/examples.csv" download>Field examples <span>CSV ↓</span></a>
   <a href="bridge.csv" download>Bridge results <span>CSV ↓</span></a><a href="pairs.csv" download>Paired intervals <span>CSV ↓</span></a>
   <a href="ablation.csv" download>Input ablations <span>CSV ↓</span></a><a href="timing.csv" download>On-time results <span>CSV ↓</span></a>
   <a href="tower.csv" download>Tower budgets <span>CSV ↓</span></a><a href="sites.csv" download>Tower sites <span>CSV ↓</span></a><a href="views.csv" download>Road masks <span>CSV ↓</span></a>
   <a href="tower/responses.csv" download>Tower response runs <span>CSV ↓</span></a><a href="readme.txt">How to read these files <span>TXT ↗</span></a>
  </div>
  <div class="sources"><h3>Image &amp; data credits</h3><div>
- <p>Wind tower images, LiDAR and inspection records · Project fieldwork at three sites. The 3D viewer uses local, subsampled coordinates.</p>
+ <p>Close-range wind tower footage and review records come from our field study. The teal overlays show detector output on the recorded tiles.</p>
  <p><a href="https://doi.org/10.5281/zenodo.19268973">Curated Dataset and Inference Results for AI-Based Bridge Defect Detection Using Images and Videos ↗</a><br>Natnael Taye Tsegaye · University of Maryland · Zenodo, 2026.</p>
  <p><a href="https://doi.org/10.17632/5bwfg4v4cd.2">Pothole Videos, V2 ↗</a><br>Muhammad Ihsan, Agus Harjoko, Muhammad Alfian Amrizal · Mendeley Data, 2023.</p>
  <p>The two datasets above are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The illustrated excerpts are resized, cropped and compressed for the web. The point markers, read plans and plots show our analysis. Road masks were manually outlined on one frame per clip and propagated by tracking.</p>

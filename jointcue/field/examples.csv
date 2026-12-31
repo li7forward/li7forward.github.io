@@ -1,0 +1,25 @@
+scene,example,reader,budget_percent,frame,tile,policy,selected_tiles,eligible_frames,hit_frames,hit_indices,recording_or_window_reads
+tower,flaking,D,2,67,5,JointCue,5 13,10,1,67,128
+tower,flaking,D,2,67,5,DPP,13 21,10,0,,128
+tower,flaking,D,2,67,5,Soft-NMS,9 21,10,0,,128
+tower,hairline,D,2,49,11,JointCue,11 28,8,1,49,128
+tower,hairline,D,2,49,11,DPP,26 29,8,0,,128
+tower,hairline,D,2,49,11,Soft-NMS,18 29,8,0,,128
+tower,chip,D,4,8,20,JointCue,1 5 13 19 20,8,1,8,256
+tower,chip,D,4,8,20,DPP,1 5 10 11 13,8,0,,256
+tower,chip,D,4,8,20,Soft-NMS,4 5 6 18 19,8,0,,256
+tower,seam,D,1,0,26,JointCue,0 9 16 17 19 20 21 25 26,1,1,0,64
+tower,seam,D,1,0,26,DPP,3 12 16 17 19 20 25 27 28,1,0,,64
+tower,seam,D,1,0,26,Soft-NMS,3 11 12 17 19 20 25 27 28,1,0,,64
+bridge,corrosion,M,2,137,23,JointCue,23,15,1,137,672
+bridge,corrosion,M,2,137,23,DPP,28,15,0,,672
+bridge,corrosion,M,2,137,23,Soft-NMS,6,15,0,,672
+bridge,spall,M,2,1365,15,JointCue,15,12,1,1365,928
+bridge,spall,M,2,1365,15,DPP,10,12,0,,928
+bridge,spall,M,2,1365,15,Soft-NMS,15,12,1,1365,928
+bridge,crack,R,2,1096,11,JointCue,11 14,20,1,1096,928
+bridge,crack,R,2,1096,11,DPP,12 14,20,0,,928
+bridge,crack,R,2,1096,11,Soft-NMS,12 14,20,0,,928
+bridge,streak,R,2,157,1,JointCue,1 22 28,42,1,157,1984
+bridge,streak,R,2,157,1,DPP,10 11 22,42,0,,1984
+bridge,streak,R,2,157,1,Soft-NMS,7 8 22,42,0,,1984

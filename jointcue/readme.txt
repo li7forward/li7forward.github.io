@@ -3,7 +3,7 @@ Fusing native detail and low-resolution previews for budgeted video inspection
 Research project · Shandong University
 https://li7forward.github.io/jointcue/
 
-These eight files contain aggregate measurements from the study. Each comparison
+The download files contain measurements from the study. Each comparison
 uses a common evaluation population. Scores and intervals are rounded for export.
 All coordinates and frame numbers in the illustrations start at zero.
 
@@ -83,21 +83,25 @@ tower/responses.csv
   consecutive positive detector outputs at the same screen cell. short means
   1 to 3 frames and longer means 4 or more. segments and hits count pooled
   runs and those reached by at least one read. macro is the average percentage
-  across 37 source groups. The opening video is one 200-frame window from site
-  JX, source frames 7227 through 7426 inclusive. Its four read plans each have
-  128 actions, equivalent to four complete frames. Counts of response runs
-  are separate from the 479 human review items and the bridge detections.
+  across 37 source groups. This measure is separate from the blind review.
 
-Tower fieldwork
-  JX, JC and CX are study site codes. Review frame numbers in the gallery are
-  local to each inspection window. Each short clip contains 75 frames at
-  25 fps. Only the displayed reference frame carries a reviewer overlay.
-  The LiDAR view shows a 2.5 to 104 m local span. Sampling retains a measured
-  point per occupied 9 cm voxel in a band from 14 cm outside to 1.6 m inside
-  the fitted wall, after centring each cross-section. Display coordinates
-  are rounded to centimetres. No geographic coordinates, original scan files
-  or camera-to-LiDAR extrinsic parameters are published. The selector takes
-  video as its only input. The 3D view is for spatial context.
+field/examples.csv
+  Four human-reviewed tower details and four registered bridge tracks.
+  Each row shows a policy at the same illustrated frame. Tiles are numbered
+  0 to 31, left to right, then top to bottom. selected_tiles lists the actual
+  reads in that frame. The comparison covers all accepted times for the item.
+  eligible_frames counts distinct accepted tower views or bridge frames with
+  an appropriate response at a verified point. hit_frames counts those in
+  which the policy also read the corresponding tile. hit_indices lists them.
+  recording_or_window_reads counts reads for the full bridge recording or
+  tower review window. Tower frame numbers are local to a review window.
+  D denotes the tower detector. Tower masks were recomputed for display
+  and compared with the archived positive pixel counts. The review labels
+  damage or a suspected crack in the accepted region. Bridge masks come
+  from archived predictions for the named family. Rings mark human points.
+  The three-second clips end on the displayed frame, with 75 frames for
+  towers and 90 for bridges. The full frame is resized. The crop is from
+  the original pixels. Overlays are shown only on the matched still.
 
 tower.csv and sites.csv
   479 inspectable items from a 600-item stratified blind review at three sites.

@@ -635,7 +635,3 @@ body {padding:0;background:var(--bg-window)}
   #research .paper-entry,#publications .paper-entry {grid-template-columns:minmax(0,1fr);gap:14px;}
   .paper-preview {width:100%;max-width:400px;}
 }
-#research .paper-preview{position:relative;background:#10231f;}
-#research .paper-preview img{opacity:.88;}
-#research .jc-title{position:absolute;inset:0;display:flex;align-items:flex-end;padding:6%;background:linear-gradient(transparent 50%,#071f1bd9);color:#fff;font:800 1.8rem/1 Arial,sans-serif;letter-spacing:-.065em;z-index:1;}
-#research .jc-title span{color:#d1fc62;}
