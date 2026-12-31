@@ -6,7 +6,7 @@ const safeMotion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const html=(id,s)=>$(id).innerHTML=s, txt=(id,s)=>$(id).textContent=s;
 const tileName=n=>T('Tile ','格 ')+n, fixed=(v,n=3)=>Number(v).toFixed(n);
 const plus=n=>(n>0?'+':'')+n;
-const icon=(id,playing)=>{const b=$(id);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3L21 12 6 21Z')+'"/></svg>';b.setAttribute('aria-label',(playing?T('Pause','暂停'):T('Play','播放'))+' · '+({play:T('bridge','桥梁'),roadPlay:T('road','道路'),mapPlay:T('selection','选区')})[id])};
+const icon=(id,playing)=>{const b=$(id);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(playing?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3L21 12 6 21Z')+'"/></svg>';b.setAttribute('aria-label',(playing?T('Pause','暂停'):T('Play','播放'))+' · '+({play:T('bridge','桥梁'),roadPlay:T('road','道路'),mapPlay:T('selection','选区'),shaftPlay:T('wind tower','风电混塔'),flightPlay:T('tower read plan','混塔选区回放'),nearPlay:T('close-up','近壁片段')})[id])};
 function filled(el){el.style.setProperty('--pos',100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))+'%')}
 function toggle(id,entries,start,fn){
  const e=$(id);e.innerHTML='';
@@ -35,7 +35,7 @@ function nav(){
 }
 window.addEventListener('scroll',nav,{passive:true});nav();
 $('lang').onclick=ev=>{
- if(!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();const current=links.find(a=>a.classList.contains('active'));location.href=$('lang').getAttribute('href')+(current?.hash||'')}
+ if(!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();const current=links.find(a=>a.classList.contains('active'));const hash=['towerEvidence','allocation','nearby'].find(id=>{let box=$(id).getBoundingClientRect();return box.top<innerHeight*.4&&box.bottom>100});location.href=$('lang').getAttribute('href')+(hash?'#'+hash:current?.hash||'')}
 };
 
 // Bridge frames in the presentation clip correspond to study frames 1032–1173.
@@ -82,7 +82,7 @@ function frame(){
 }
 function start(){video.play().catch(()=>{if(initial)stopAtCrack();icon('play',false)})}
 video.onloadedmetadata=()=>{ready=true;if(!initial){if(targetTime>0)video.currentTime=targetTime;return}initial=false;
- if(safeMotion&&!location.hash&&!navigator.connection?.saveData){drawFocus(0);video.play().catch(stopAtCrack)}
+ if($('film').dataset.mode==='bridge'&&safeMotion&&!location.hash&&!navigator.connection?.saveData){drawFocus(0);video.play().catch(stopAtCrack)}
  else stopAtCrack()
 };
 video.onplay=()=>{icon('play',true);requestAnimationFrame(frame)};
@@ -336,13 +336,239 @@ function historyView(c){
  const n=access[policy].filter(t=>active.includes(t));
  txt('summaryTrack',T('Across '+count+' frames, reader '+c.reader+' responded at the point '+active.length+(active.length===1?' time. ':' times. ')+policy+' read its tile in '+access[policy].length+(access[policy].length===1?' frame. ':' frames. ')+(n.length?'The two coincide only at frame '+n[0]+'.':'The two never coincide.'),'在这 '+count+' 帧中，检测器 '+c.reader+' 有 '+active.length+' 帧在登记点响应。'+policy+' 在 '+access[policy].length+' 帧读到了所在格。'+(n.length?'只有第 '+n[0]+' 帧同时满足这两个条件。':'两者没有一次发生在同一帧。')))
 }
-toggle('towerMethod',methods.map(m=>[m,m]),'JointCue',m=>{
- html('towerGrid',D.visits.map(v=>{
-  const look=v.sel[m];
-  return '<div><div class="mono">'+T('Site ','现场 ')+v.site+' <b>'+tileName(v.cell)+' · '+(look.includes(v.cell)?T('Read','读到'):T('Missed','遗漏'))+'</b></div><div class="mesh" aria-label="'+look.join(', ')+'">'+Array.from({length:32},(_,n)=>'<span class="'+(look.includes(n)?'taken':'')+'">'+(v.cell===n?'<i></i>':'')+'</span>').join('')+'</div></div>'
- }).join(''))
-});
-
 const sites=['CX','JC','JX'];
 table('towerTable',[T('Weighted access','加权覆盖率'),...sites,T('Overall','总体')],['Uniform','DPP','Soft-NMS','JointCue'].map(m=>[m,...sites.map(s=>fixed(D.sites.find(r=>r.site===s&&r.method===m).pct,2)+'%'),fixed(D.tower.find(r=>r.method===m&&r.budget===2).pct,2)+'%']));
+// The tower replay indexes the same decoded frames as the fixed read plans.
+if(!window.Tower)return;
+const td=window.Tower, shaft=td.shaft, flightMethods=Object.keys(shaft), fst=7227;
+const subs=(actions,n)=>actions.filter(v=>(v>>5)===n).map(v=>v%32);
+
+let policyT='JointCue',nearCase=0,nearPolicy='JointCue',zFrame=2;
+function reel(vid,seekID,btn,last,hold,report){
+ const v=$(vid),bar=$(seekID),player=$(btn);
+ let value=hold,active=false,url='',task=0,objectURL='',serial=0,busy=false;
+ const perFrame=typeof v.requestVideoFrameCallback==='function';
+ function cancelLoop(){if(perFrame)v.cancelVideoFrameCallback(task);else cancelAnimationFrame(task)}
+ function tick(){task=perFrame?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)}
+ function paint(i){
+  value=Math.max(0,Math.min(last,i));bar.value=value;filled(bar);report(value,v.paused)
+ }
+ function position(){
+  if(!active||v.readyState===0||!v.paused)return;
+  const time=(value+.12)/25;v.currentTime=time;
+  // A basic static file server may not support byte-range requests.
+  if(!busy&&!objectURL&&location.protocol.startsWith('http')&&Math.abs(v.currentTime-time)>.05){
+   const token=serial;busy=true;
+   fetch(url).then(r=>r.blob()).then(blob=>{
+    if(token!==serial||!v.paused)return;
+    objectURL=URL.createObjectURL(blob);v.src=objectURL;v.load()
+   }).catch(()=>{}).finally(()=>{if(serial===token)busy=false})
+  }
+ }
+ function mount(newURL,ref){
+  cancelLoop();active=false;v.pause();serial++;busy=false;
+  if(objectURL)URL.revokeObjectURL(objectURL);objectURL='';
+  url=newURL;
+  if(url){
+   if(v.getAttribute('src')!==newURL||v.readyState===0){v.src=url;v.preload='auto';v.load()}
+   active=true;paint(ref);position()
+  }else{v.removeAttribute('src');v.load()}
+  icon(btn,false)
+ }
+ function set(i){v.pause();paint(i);position()}
+ function loop(now,meta){
+  if(v.paused||!active)return;
+  const next=meta?Math.round(meta.mediaTime*25):Math.floor(v.currentTime*25+.0001);
+  if(value!==next)paint(next);
+  tick()
+ }
+ function play(restart=false){if(!active)return;if(restart||value===last){v.currentTime=0;paint(0)}v.play().catch(()=>{if(active&&v.paused)set(value)})}
+ function pause(){v.pause()}
+ v.onloadedmetadata=position;
+ v.onplay=()=>{cancelLoop();icon(btn,true);paint(Math.floor(v.currentTime*25));tick()};
+ v.onpause=()=>{cancelLoop();icon(btn,false);if(active)paint(value)};
+ v.onended=()=>{if(active)set(hold)};
+ bar.oninput=()=>set(+bar.value);
+ player.onclick=()=>v.paused?play(value===hold):pause();
+ player.title=T('Play or pause clip','播放或暂停');
+ new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)pause()}).observe(v);
+ icon(btn,false);paint(hold);
+ return {mount,set,play,pause,frame:()=>value,refresh:()=>paint(value)}
+}
+const aerial=reel('towerFilm','shaftSeek','shaftPlay',199,113,(i,paused)=>{
+ txt('shaftTime','F'+(fst+i));
+ $('towerFilm').classList.toggle('coverStill',i===113&&paused);
+ const labels=subs(shaft.JointCue.a,i);
+ html('heroReads',paused?labels.map(c=>{
+  const x=c%8*200,y=(c>>3)*225;
+  return '<rect x="'+(x+2)+'" y="'+(y+2)+'" width="196" height="221" fill="#d1fc6214" stroke="#d1fc62" stroke-width="3"/><rect x="'+x+'" y="'+y+'" width="48" height="30" fill="#d1fc62"/>'+label(x+24,y+22,c,'middle',black,20)
+ }).join(''):'')
+});
+aerial.mount('tower/shaft.mp4',113);
+if(safeMotion&&!location.hash&&!navigator.connection?.saveData)aerial.play(true);
+function openScene(shaftActive){
+ $('film').dataset.mode=shaftActive?'tower':'bridge';
+ $('openShaft').setAttribute('aria-pressed',shaftActive);
+ $('openBridge').setAttribute('aria-pressed',!shaftActive);
+ if(shaftActive){video.pause();aerial.set(113);if(safeMotion)aerial.play(true)}
+ else{
+  aerial.pause();initial=false;autoStop=true;
+  if(video.readyState===0){video.preload='auto';video.load()}
+  if(safeMotion){targetTime=0;video.currentTime=0;video.play().catch(stopAtCrack)}
+  else stopAtCrack()
+ }
+}
+$('openShaft').onclick=()=>openScene(true);$('openBridge').onclick=()=>openScene(false);
+function barRow(name,amount,fill,color){
+ return '<span>'+name+'</span><i><i style="width:'+Math.min(100,fill)+'%;background:'+color+'"></i></i><b>'+amount+'</b>'
+}
+// Cumulative first reads in video order, on one axis for all four read plans.
+const runColours=['#d1fc62','#7adedb','#c6abf9','#ffbb78'];
+const runX=i=>28+1.52*(i+1),runY=n=>112-2.35*n;
+const totals=flightMethods.map(m=>{
+ const hist=new Uint16Array(200);
+ for(const id of shaft[m].first)hist[id>>5]++;
+ for(let i=1;i<hist.length;i++)hist[i]+=hist[i-1];
+ return hist
+});
+function runLines(){
+ const ruler=[0,10,20,30,40].map(n=>'<path stroke="#34504a" d="M28 '+runY(n)+'H332"/><text x="19" y="'+(runY(n)+3)+'" text-anchor="end">'+n+'</text>').join('')
+ +[0,2,4,6,8].map(t=>'<text text-anchor="middle" x="'+(28+38*t)+'" y="129">'+t+'s</text>').join('');
+ const paths=totals.map((series,k)=>{
+  let d='M28 112',last=0;
+  series.forEach((n,i)=>{if(n!==last){d+='H'+runX(i)+'V'+runY(n);last=n}});
+  return '<path class="runCurve" d="'+d+'H332" stroke="'+runColours[k]+'" fill="none" stroke-linejoin="round"/>'
+ });
+ html('runChart',ruler+paths.join('')+'<path id="timeMarker" stroke="#fff" stroke-width="1" stroke-dasharray="3 3" d="M0 4V113"/>'+runColours.map(c=>'<circle class="runDot" fill="'+c+'" stroke="#0b201c" stroke-width="1.4" r="3.5"/>').join(''))
+}
+runLines();
+function cumulative(i){
+ const k=flightMethods.indexOf(policyT),x=runX(i);
+ txt('atTime',policyT+'  ·  '+totals[k][i]);
+ $('atTime').style.color=runColours[k];
+ $('timeMarker').setAttribute('transform','translate('+x+',0)');
+ all('#runChart .runDot').forEach((el,j)=>{
+  el.setAttribute('cx',x);el.setAttribute('cy',runY(totals[j][i]));
+  el.setAttribute('r',j===k?4.6:2.7)
+ });
+ $('runSeek').value=i
+}
+function highlightPlan(){
+ const k=flightMethods.indexOf(policyT);
+ all('#runChart .runCurve').forEach((el,j)=>{
+  el.style.opacity=j===k?1:.72;el.style.strokeWidth=j===k?2.7:1.6
+ })
+}
+highlightPlan();
+
+const flight=reel('flightVideo','flightSeek','flightPlay',199,113,(i)=>{
+ cumulative(i);
+ const plan=shaft[policyT],cells=subs(plan.a,i),once=subs(plan.first,i);
+ html('flightBoxes',lattice+cells.map(c=>rectangle(c,once.includes(c)?'':'alt',cells.length<32)).join(''));
+ txt('fTime','F'+(fst+i));txt('runNow',T('Reads ','已读 ')+plan.a.filter(x=>(x>>5)<=i).length+' / 128')
+});
+$('runSeek').oninput=()=>flight.set(+$('runSeek').value);
+html('runChoices',flightMethods.map((m,k)=>'<button class="row" aria-pressed="'+(m===policyT)+'">'+barRow(m,shaft[m].first.length,100*shaft[m].first.length/45,runColours[k])+'</button>').join(''));
+all('#runChoices button').forEach((b,i)=>b.onclick=()=>{
+ policyT=flightMethods[i];highlightPlan();all('#runChoices button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const next=shaft[policyT].a.map(x=>x>>5).sort((a,b)=>Math.abs(a-flight.frame())-Math.abs(b-flight.frame()))[0];
+ flight.set(next)
+});
+$('stepRead').onclick=()=>{const times=shaft[policyT].a.map(x=>x>>5);flight.set(times.find(x=>x>flight.frame())??times[0])};
+function onApproach(id,fn){
+ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn()}},{rootMargin:'600px 0px'});
+ io.observe($(id))
+}
+onApproach('allocation',()=>flight.mount('tower/shaft.mp4',flight.frame()));
+
+// The three clips use 75 successive frames around the displayed review.
+const nearNames=[
+ T('Mark beside the bracket','支架旁的浅色细痕'),T('Edge of a vertical joint','竖缝边缘'),T('Recess at the image edge','视野边缘的凹槽'),
+ T('Fixing by the cable','线缆旁的固定件'),T('Outer anchor recess','外侧锚固槽'),T('Fine surface traces','壁面细纹')
+];
+const nearNotes=[
+ T('The steel bracket dominates the top of the frame. The reviewer marked a much fainter line at lower right. Each method could read only one tile.','上方的钢支架轮廓很强，登记细节却是右下角的一道浅色细痕。三种方法各自只有一个读取名额。'),
+ T('Two of the three reads follow the central fittings. JointCue spends its third read lower down, along the narrow vertical joint.','三个名额中有两个落在画面中部的构件附近。JointCue 的第三次读取沿竖缝向下，覆盖了登记的接缝边缘。'),
+ T('Part of the fitting is already leaving the image. The only available read goes to the leftmost column, just before the adjacent black cable.','固定件已有一部分移出视野。JointCue 把这帧的唯一名额用在最左列，读到了黑色索束旁剩下的局部。'),
+ T('A thin horizontal line crosses the wall. At this instant, the marked view of the fixing fits in a single tile just below it.','细线横穿塔壁，登记的连接部位位于它下方。此刻只有一个检测名额。'),
+ T('The recess on the right competes with a more central anchor. The marked location falls on the outer side of the vertical seam.','靠右的凹槽和画面中间的锚固部位同时出现。人工登记位置在竖向接缝外侧。'),
+ T('Several pale traces cross the concrete. Both controls select an adjacent area. JointCue includes the tile marked by the reviewer.','混凝土表面有多道浅纹。两个空间对照都读到了相邻区域，JointCue 的选区包含了登记格。')
+];
+const clipNames=['brace','joint','socket'];
+function cropTile(c,i){
+ const x=c%8*100,y=(c>>3)*100;
+ return '<img src="tower/view'+i+'.webp" style="left:-'+x+'%;top:-'+y+'%" alt="'+nearNames[i]+'">'
+}
+function nearFrame(i,stopped){
+ const o=td.cases[nearCase],n=nearCase<3?i:0,ref=n===o.at,showVideo=nearCase<3&&(!ref||!stopped);
+ const rr=subs(o.reads[nearPolicy],n);
+ $('nearVid').classList.toggle('visible',showVideo);
+ txt('nearTime','F'+(o.t+n-o.at));
+ html('nearBoxes',lattice+rr.map(c=>rectangle(c,'',true)).join('')+(ref?rectangle(o.cell,'gt',false):''));
+ txt('readStatus',ref?(rr.includes(o.cell)?T('Reviewed tile reached','读到登记格'):T('Reviewed tile missed','未读到登记格')):T('Reads in frame ','本帧读取 ')+rr.length);
+ $('readStatus').className=ref?(rr.includes(o.cell)?'yes':'no'):'';
+ if(nearCase<3)all('#tStrip button').forEach((b,k)=>b.classList.toggle('active',i===k+35))
+}
+const near=reel('nearVid','nearSeek','nearPlay',74,37,nearFrame);
+$('nearJump').onclick=()=>near.set(37);
+let nearMounted=false;
+function nearView(i,restart){
+ nearCase=i;const o=td.cases[i];
+ all('#tTabs button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ txt('tName',nearNames[i]);txt('tTag',T('SITE ','现场 ')+o.site+'   /   F'+o.t+'   /   2%');
+ $('nearImg').src='tower/view'+i+'.webp';$('nearImg').alt=nearNames[i];
+ $('nearNav').hidden=i>=3;$('fiveTower').hidden=i>=3;
+ html('nearDetail',i<3?'<img class="native" src="tower/local'+i+'-2.webp" alt="'+nearNames[i]+'">':cropTile(o.cell,i));
+ txt('cropTag',T('REVIEWED FRAME ','登记帧 ')+'F'+o.t+'  /  '+tileName(o.cell));
+ txt('tText',nearNotes[i]);
+ html('tLedger',methods.map(m=>{
+  const cc=subs(o.reads[m],o.at);
+  return '<div class="'+(m===nearPolicy?'lit':'')+'"><b>'+m+'</b><span class="mono">'+cc.join(' · ')+'</span><strong class="'+(cc.includes(o.cell)?'yes':'no')+'">'+(cc.includes(o.cell)?T('Read','读到'):T('Miss','遗漏'))+'</strong></div>'
+ }).join(''));
+ if(i<3){
+  html('tStrip',Array.from({length:5},(_,k)=>'<button><img alt="F'+(o.t+k-2)+'" src="tower/local'+i+'-'+k+'.webp" loading="lazy"><span class="mono">F'+(o.t+k-2)+'</span></button>').join(''));
+  all('#tStrip button').forEach((b,k)=>b.onclick=()=>{near.set(35+k);showTile(k)})
+ }
+ if(nearMounted&&restart)near.mount(i<3?'tower/'+clipNames[i]+'.mp4':'',37);
+ if(i<3)near.set(37);else nearFrame(0,true)
+}
+function showTile(k){
+ zFrame=k;near.pause();const i=nearCase,o=td.cases[i];
+ txt('zoomTag',nearNames[i]+' · F'+(o.t+k-2)+' · '+tileName(o.cell));
+ html('zoomBody','<div class="nearCrop">'+(i<3?'<img class="native" src="tower/local'+i+'-'+k+'.webp" alt="'+nearNames[i]+'">':cropTile(o.cell,i))+'</div>');
+ $('zoomNav').hidden=i>=3;txt('tIndex',(k+1)+' / 5');$('tPrev').disabled=k===0;$('tNext').disabled=k===4;
+ if(!$('tZoom').open)$('tZoom').showModal()
+}
+$('detailZoom').onclick=()=>{near.set(37);showTile(2)};
+$('dismissTile').onclick=()=>$('tZoom').close();
+$('tZoom').onclick=e=>{if(e.target===$('tZoom'))$('tZoom').close()};
+$('tPrev').onclick=()=>showTile(zFrame-1);$('tNext').onclick=()=>showTile(zFrame+1);
+$('tZoom').onkeydown=e=>{if(nearCase<3&&e.key==='ArrowLeft')$('tPrev').click();if(nearCase<3&&e.key==='ArrowRight')$('tNext').click()};
+html('tTabs',td.cases.map((v,i)=>'<button><img src="tower/view'+i+'.webp" alt="" loading="lazy"><span><small>'+v.site+'</small>'+nearNames[i]+'</span></button>').join(''));
+all('#tTabs button').forEach((b,i)=>b.onclick=()=>{nearMounted=true;nearView(i,true)});
+toggle('tMethods',methods.map(m=>[m,m]),nearPolicy,k=>{nearPolicy=k;nearView(nearCase,false)});
+onApproach('nearby',()=>{if(!nearMounted){nearMounted=true;nearView(nearCase,true)}});
+
+// Compare human access and detector runs separately, even when the budgets match.
+function towerResults(b){
+ const rows=D.tower.filter(r=>r.budget===b),runs=td.runs.filter(r=>r.budget===b);
+ const get=(data,m,d)=>data.find(r=>r.method===m&&(!d||d===r.duration));
+ const human=get(rows,'JointCue'),humanD=get(rows,'DPP'),r=get(runs,'JointCue','all'),rd=get(runs,'DPP','all');
+ const by=d=>get(runs,'JointCue',d).hits-get(runs,'DPP',d).hits;
+ const head=(n,s)=>'<div class="twBig"><b>'+n+'</b><span>'+s+'</span></div>';
+ html('humanKey',head(fixed(human.pct,2)+'%',T('Weighted access','加权覆盖率')));
+ html('runKey',head(r.hits.toLocaleString('en-US'),T('of 14,934 runs','/ 14,934 段')));
+ const controls=['Uniform','Katna','AliceVision','CTVSum','Facility','MMR','Soft-NMS','DPP','JointCue'];
+ function list(fn,fmt){
+  const data=controls.map(n=>[n,fn(n)]).sort((a,b)=>b[1]-a[1]);
+  return data.map(([n,v])=>'<div class="row '+(n==='JointCue'?'ours':'')+'">'+barRow(n,fmt(v),100*v/data[0][1],n==='JointCue'?green:n==='DPP'?'#528098':'#acbdb7')+'</div>').join('')
+ }
+ html('humanPlot',list(n=>get(rows,n).pct,n=>fixed(n,2)+'%'));
+ html('runPlot',list(n=>get(runs,n,'all').hits,n=>n.toLocaleString('en-US')));
+ const pp=plus(fixed(human.pct-humanD.pct,2));
+ txt('humanDesc',T('JointCue reached '+human.hit+' of 479 review items. After applying the survey weights, its difference from DPP was '+pp+' percentage points.','JointCue 读到 479 条中的 '+human.hit+' 条。按分层抽样权重计算，相对 DPP 的差值为 '+pp+' 个百分点。'));
+ txt('runDesc',T('The difference from DPP was ','与 DPP 相比，覆盖的响应段数变化为 ')+plus(r.hits-rd.hits)+T(' runs. Responses lasting 1–3 frames contributed ',' 段，其中持续 1–3 帧的响应段 ')+plus(by('short'))+T(' and longer runs contributed ','，更长的响应段 ')+plus(by('longer'))+T('.','。'))
+}
+toggle('tBud',[[1,'1%'],[2,'2%'],[4,'4%']],2,towerResults);
+
 })();

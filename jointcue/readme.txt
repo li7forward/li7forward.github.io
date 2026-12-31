@@ -3,7 +3,7 @@ Fusing native detail and low-resolution previews for budgeted video inspection
 Research project · Shandong University
 https://li7forward.github.io/jointcue/
 
-These seven files contain aggregate measurements from the study. Each comparison
+These eight files contain aggregate measurements from the study. Each comparison
 uses a common evaluation population. Scores and intervals are rounded for export.
 All coordinates and frame numbers in the illustrations start at zero.
 
@@ -78,6 +78,27 @@ timing.csv
 
 Tower and road files
 --------------------
+tower/responses.csv
+  A second tower experiment on 26,986 frames in 135 windows. A run comprises
+  consecutive positive detector outputs at the same screen cell. short means
+  1 to 3 frames and longer means 4 or more. segments and hits count pooled
+  runs and those reached by at least one read. macro is the average percentage
+  across 37 source groups. The opening video is one 200-frame window from site
+  JX, source frames 7227 through 7426 inclusive. Its four read plans each have
+  128 actions, equivalent to four complete frames. Counts of response runs
+  are separate from the 479 human review items and the bridge detections.
+
+Tower fieldwork
+  JX, JC and CX are study site codes. Review frame numbers in the gallery are
+  local to each inspection window. Each short clip contains 75 frames at
+  25 fps. Only the displayed reference frame carries a reviewer overlay.
+  The LiDAR view shows a 2.5 to 104 m local span. Sampling retains a measured
+  point per occupied 9 cm voxel in a band from 14 cm outside to 1.6 m inside
+  the fitted wall, after centring each cross-section. Display coordinates
+  are rounded to centimetres. No geographic coordinates, original scan files
+  or camera-to-LiDAR extrinsic parameters are published. The selector takes
+  video as its only input. The 3D view is for spatial context.
+
 tower.csv and sites.csv
   479 inspectable items from a 600-item stratified blind review at three sites.
   read, hit and timed are identical here and count access to an accepted cell
@@ -106,5 +127,6 @@ Pothole Videos, V2, 2023. https://doi.org/10.17632/5bwfg4v4cd.2
 Both external datasets use CC BY 4.0.
 https://creativecommons.org/licenses/by/4.0/
 The web excerpts were resized, cropped or transcoded and annotated with our
-measurements. No raw tower footage or individual review forms are included.
+measurements. Short tower excerpts illustrate the project. No full recordings or
+individual review forms are included.
 The bundled typefaces each carry the OFL notice in the fonts directory.

@@ -639,5 +639,3 @@ body {padding:0;background:var(--bg-window)}
 #research .paper-preview img{opacity:.88;}
 #research .jc-title{position:absolute;inset:0;display:flex;align-items:flex-end;padding:6%;background:linear-gradient(transparent 50%,#071f1bd9);color:#fff;font:800 1.8rem/1 Arial,sans-serif;letter-spacing:-.065em;z-index:1;}
 #research .jc-title span{color:#d1fc62;}
-#research .jc-target{position:absolute;left:37.5%;top:25%;width:12.5%;height:25%;border:2px solid #d1fc62;box-shadow:0 0 0 1px #10231f52;z-index:2;}
-#research .jc-target::before{content:"";position:absolute;left:80%;top:14%;width:6px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#ffd348;box-shadow:0 0 0 1px #10231f52;}

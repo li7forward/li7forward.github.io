@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JointCue — 有限预算下融合原生细节与低分辨率预览的视频巡检</title>
-<meta name="description" content="用真实巡检视频回放 JointCue 如何在计算预算受限时，利用原生细节、低分辨率预览和证据连续性选择值得检测的区域。">
+<meta name="description" content="旋转风电混塔的实测点云，回看塔壁细节、桥梁缺陷与道路坑洞。比较相同预算下 JointCue 和其他方法实际读到的区域。">
 <meta property="og:title" content="JointCue · 4K 巡检视频中，检测器该看哪里？">
-<meta property="og:description" content="逐帧回放桥梁真实缺陷选区，比较 207 条登记轨迹的检出结果，探索混塔与道路实验。">
+<meta property="og:description" content="转动风电混塔实测点云，回看三个现场的选区，再对照 207 条桥梁登记轨迹和道路掩膜结果。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://li7forward.github.io/jointcue/zh.html">
-<meta property="og:image" content="https://li7forward.github.io/jointcue/media/b0.webp">
+<meta property="og:image" content="https://li7forward.github.io/jointcue/tower/poster.jpg">
 <meta name="theme-color" content="#fafbf7">
 <link rel="alternate" hreflang="en" href="https://li7forward.github.io/jointcue/">
 <link rel="alternate" hreflang="zh" href="https://li7forward.github.io/jointcue/zh.html">
 <link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script defer src="data.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tower/tower.css">
+<script defer src="data.js"></script><script defer src="tower/records.js"></script><script defer src="app.js?v=tower"></script><script defer src="tower/cloud.js"></script>
 </head>
 <body id="top">
 <a class="skip" href="#paper">跳过开场视频</a>
@@ -24,7 +24,7 @@
  <nav class="wrap">
   <a class="brand" href="#top"><img src="mark.svg" alt="" width="30" height="30">JointCue</a>
   <div id="menu">
-   <a href="#paper">论文</a><a href="#method">方法</a><a href="#cases">实例</a><a href="#results">实验</a><a href="#beyond">跨场景</a><a href="#resources">资料</a>
+   <a href="#paper">论文</a><a href="#towers">混塔</a><a href="#method">方法</a><a href="#cases">桥梁</a><a href="#results">实验</a><a href="#beyond">道路</a><a href="#resources">资料</a>
   </div>
   <div class="utils"><a href="index.html" id="lang" lang="en">EN</a><a class="person" href="../#research">Qi Li <span>↗</span></a>
   <button id="burger" aria-expanded="false" aria-controls="menu" aria-label="页面导航"><i></i><i></i></button></div>
@@ -32,9 +32,32 @@
  <div id="progress"></div>
 </header>
 <main>
-<section id="film" aria-label="桥梁巡检回放">
+<section id="film" data-mode="tower" aria-label="巡检实拍">
+ <div class="film-tabs" aria-label="切换场景">
+  <button id="openShaft" aria-pressed="true">风电混塔</button>
+  <button id="openBridge" aria-pressed="false">桥梁</button>
+ </div>
+ <div id="shaftHero">
+  <div class="shaft-frame">
+   <video id="towerFilm" src="tower/shaft.mp4" poster="tower/poster.jpg" preload="metadata" playsinline muted aria-label="风电混塔内的轴向实拍"></video>
+   <div class="shade"></div>
+   <svg id="heroReads" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+   <div class="shot mono"><i></i> 现场回放 &nbsp; / &nbsp; 混塔 JX</div>
+  </div>
+  <div class="hero-copy"><div class="mono superline">多分辨率视频巡检</div>
+   <div class="hero-name">Joint<span>Cue</span></div>
+   <p>风电混塔内部，8 秒巡检实拍。<br>6,400 个候选图块，128 次检测机会。</p>
+  </div>
+  <div class="transport">
+   <button id="shaftPlay" class="round" aria-label="播放混塔视频"></button>
+   <span id="shaftTime" class="mono">F7340</span>
+   <div class="bar"><input type="range" id="shaftSeek" min="0" max="199" value="113" aria-label="混塔视频进度"></div>
+   <a href="#towers" class="mono towerLink">探索混塔 ↘</a>
+   <a href="#paper" class="down" aria-label="查看论文概览">↓</a>
+  </div>
+ </div>
  <div id="screen">
-  <video id="video" preload="metadata" playsinline muted poster="media/b0.webp" src="media/bridge.mp4" aria-label="桥梁 0036 无声巡检片段"></video>
+  <video id="video" preload="none" playsinline muted poster="media/b0.webp" src="media/bridge.mp4" aria-label="桥梁 0036 无声巡检片段"></video>
   <div class="shade"></div>
   <svg id="overlay" aria-hidden="true"></svg>
   <div class="shot mono"><i></i> 现场回放 &nbsp;/&nbsp; 桥梁 0036</div>
@@ -61,17 +84,120 @@
  <h1><span>有限预算下的视频巡检</span><br><em><span>融合原生细节与</span><wbr><span>低分辨率预览</span></em></h1>
  <p class="by">项目联系人 &nbsp;<a href="../">Qi Li ↗</a> &nbsp; · &nbsp; 山东大学</p>
  <p class="lead">4K 相机记录下的细节，往往超出了检测器逐帧处理的能力。JointCue 将原生画面的细节与小尺寸彩色预览对齐，为每一次局部检测选择位置。如果两次观测之间的证据减弱，先前的读取只能抵扣一部分价值。</p>
- <div class="actions"><a href="#try" class="primary">动手选一格 <span>↓</span></a><a href="#results">比较实验结果 <span>↘</span></a><a href="#resources">数据与说明 <span>↘</span></a></div>
+ <div class="actions"><a href="#towers" class="primary">转动实测点云 <span>↓</span></a><a href="#try">动手选一格 <span>↓</span></a><a href="#results">比较实验结果 <span>↘</span></a><a href="#resources">数据与说明 <span>↘</span></a></div>
  <div class="factline">
-  <div><b>31,147</b><span>帧用于核算开销</span></div>
+  <div><b>31,147</b><span>帧桥梁视频计时</span></div>
   <div><b>207</b><span>条桥梁登记轨迹</span></div>
-  <div><b>41,218</b><span>个逐点观测记录</span></div>
+  <div><b>479</b><span>条可检查混塔细节</span></div>
   <div><b>2%</b><span>主要局部检测预算</span></div>
  </div>
 </section>
+<section id="towers" class="night">
+ <div class="wrap pad">
+  <div class="kicker">01 <i></i> 风电混塔巡检 &nbsp; / &nbsp; 三处现场</div>
+  <div class="split"><h2>走进<em>风电混塔。</em></h2>
+  <p>沿塔筒向上，索束和爬梯在画面中反复出现。支架旁的一道细痕，却可能只占画面一角。先转动实测点云，看看塔内的结构，再回到视频，看看检测器读了哪里。
+   <span class="tower-jump"><a href="#allocation">选区回放 ↘</a><a href="#nearby">近壁实例 ↘</a><a href="#towerEvidence">现场对照 ↘</a></span></p></div>
+  <div id="geometry">
+   <div class="cloud-top"><span class="mono"><i></i>混塔 JX &nbsp; / &nbsp; 激光扫描</span><div id="viewMode" class="toggle"></div></div>
+   <div class="space">
+    <div class="elevation">
+     <canvas id="shaftProfile" aria-label="局部坐标系中的整段扫描轮廓"></canvas>
+     <span class="mono upper">104 m</span><span class="mono lower">2.5 m</span>
+     <i id="hBand"></i>
+    </div>
+    <div id="scene">
+     <canvas id="cloud" tabindex="0" aria-label="拖动或使用左右键转动点云，通过下方滑块改变观察高度。"></canvas>
+     <div class="scaletag mono" id="scanWindow"></div>
+     <div id="cloudWait" class="mono">正在载入实测点云…</div>
+     <div class="cloud-guide mono">拖动旋转 &nbsp; ↔</div>
+     <div class="cloud-buttons">
+      <button id="spin" aria-label="自动旋转">↻</button>
+      <button id="zero" aria-label="重置视角">⌖</button>
+     </div>
+    </div>
+   </div>
+   <div class="alt-control"><label for="height">局部高度</label><input type="range" min="8" max="98.5" step=".5" value="11" id="height"><output class="mono" id="hNow" for="height">11.0 m</output></div>
+   <div class="cloud-key"><span><i></i>贴近拟合壁面</span><span><i></i>向塔内凸出</span><span id="scanCount" class="mono"></span></div>
+  </div>
+  <p class="caption">从约 439 万个实测点中抽取 561,355 个点，以相对拟合壁面向内的距离着色。激光扫描展示巡检环境。JointCue 选区只使用视频。</p>
+  <details><summary>如何阅读这个点云</summary>
+  <div class="notes"><p>左侧轮廓标出主视图中 11 米高的区段。拖动滑块可以从下向上观察。轴向视图沿塔轴观察，展开视图用横轴表示环向角度，纵轴表示局部高度。</p><p>将 JX 现场点云按拟合截面居中，在近壁范围内每个非空的 9 厘米体素保留一个实测点。高度采用扫描局部坐标。下方视频按实际帧号回放，没有把图像登记点投影到点云上。</p></div></details>
+  <div id="allocation">
+   <div class="eyebrow">实拍回放 &nbsp; / &nbsp; 25 帧每秒，共 8 秒</div>
+   <h3>128 次读取用在了哪里？</h3>
+   <p>逐帧回放开场视频。每个方框代表一次实际读取。曲线累计同一格内首次读到的连续响应段。拖动时间轴，可以同时比较四种方法。</p>
+   <div class="allocation-body">
+    <div>
+     <div class="panel-video" id="flight"><video id="flightVideo" preload="none" muted playsinline src="tower/shaft.mp4" poster="tower/poster.jpg" aria-label="带真实读取位置的塔筒巡检录像"></video><div id="flightBoxes"></div></div>
+     <div class="flight-bar"><button class="round" id="flightPlay"></button><span class="mono" id="fTime"></span><input id="flightSeek" type="range" min="0" max="199" value="113" aria-label="塔筒窗口内帧号"><button id="stepRead" title="下一次读取">下次读取 →</button></div>
+     <div class="runLegend"><span>首次覆盖</span><span>其余读取</span><span id="runNow"></span></div>
+    </div>
+    <div class="run-board">
+     <div class="mono">完整片段 &nbsp; / &nbsp; 覆盖的响应段</div>
+     <div id="runChoices"></div>
+     <div class="chartGroup">
+      <div class="trendTitle"><span>累计覆盖段数</span><span id="atTime" class="mono"></span></div>
+      <div class="lineControl">
+       <svg id="runChart" viewBox="0 0 344 135" aria-hidden="true"></svg>
+       <input id="runSeek" type="range" min="0" max="199" step="1" value="113" aria-label="拖动累计覆盖曲线查看对应帧">
+      </div>
+     </div>
+     <p>点击方法跳到最近的读取帧。四种方法各用 128 次检测。JointCue、DPP 和 Soft-NMS 选中相同的 86 帧，每帧配额相同。均匀抽帧检查四张整帧。</p>
+    </div>
+   </div>
+   <p class="caption">该片段在固定屏幕格上共有 113 个连续响应段。回放按视频时间排列，算法分配名额时可以比较整个时间块内的画面。</p>
+  </div>
+ </div>
+</section>
+<section id="nearby" class="tower-cases"><div class="wrap pad">
+ <div class="kicker">02 <i></i> 混塔现场 &nbsp; / &nbsp; 人工盲评</div>
+ <div class="split"><h2>看清近壁的<br><em>局部细节。</em></h2>
+ <p>每个实例都有人工确认的可检查区域。切换六处实例，对照不同方法实际读取的位置，再放大查看人工登记格内的细节。</p></div>
+ <div id="tTabs"></div>
+ <div class="tower-lab">
+  <div class="tTitle"><div><div id="tTag" class="mono"></div><h3 id="tName"></h3></div><div id="tMethods" class="toggle"></div></div>
+  <div class="near-grid">
+   <div>
+    <div class="panel-video" id="nearShot">
+     <img id="nearImg" src="tower/view0.webp" alt="混塔巡检实拍" loading="lazy">
+     <video id="nearVid" playsinline muted preload="none" aria-label="近壁巡检片段"></video>
+     <div id="nearBoxes"></div>
+    </div>
+    <div class="flight-bar" id="nearNav"><button class="round" id="nearPlay"></button><span class="mono" id="nearTime"></span><input id="nearSeek" type="range" min="0" max="74" value="37" aria-label="近壁巡检帧号"><button id="nearJump">回到登记帧 ↖</button></div>
+    <div class="nearKey"><span>人工登记格</span><span>实际读取格</span><span id="readStatus"></span></div>
+   </div>
+   <div id="detailPanel">
+    <button id="detailZoom" aria-label="放大登记格"><div class="nearCrop" id="nearDetail"></div><b>↗</b></button>
+    <div class="mono" id="cropTag"></div>
+   </div>
+  </div>
+  <div class="outcome"><p id="tText"></p><div id="tLedger"></div></div>
+  <div id="fiveTower"><div class="strip-title"><b>同一格，连续五帧</b><span>点击查看细节 ↗</span></div><div id="tStrip"></div></div>
+ </div>
+ <p class="caption">六个实例均来自 JointCue 读到、两种空间对照均未读到的可检查细节。金色标记对应展示帧内人工确认的格子。相邻帧提供视觉上下文，完整样本统计见下方。</p>
+ <dialog id="tZoom"><div class="pop-head"><span id="zoomTag"></span><button id="dismissTile" aria-label="关闭">×</button></div><div id="zoomBody"></div><div class="pop-foot" id="zoomNav"><button id="tPrev" aria-label="上一帧">←</button><span id="tIndex"></span><button id="tNext" aria-label="下一帧">→</button></div></dialog>
+ <div id="towerEvidence">
+  <div class="kicker">现场实验 &nbsp; / &nbsp; 三档预算</div>
+  <div class="tower-sum">
+   <h3>巡检员最终能看到什么？</h3><div id="tBud" class="toggle"></div>
+  </div>
+  <div class="comparison">
+   <article><div class="mono">人工盲评 &nbsp; / &nbsp; 45 个窗口</div><div id="humanKey"></div><div id="humanPlot"></div><p id="humanDesc"></p></article>
+   <article><div class="mono">检测响应 &nbsp; / &nbsp; 135 个窗口</div><div id="runKey"></div><div id="runPlot"></div><p id="runDesc"></p></article>
+  </div>
+  <div class="tower"><div><div class="eyebrow">分现场对照 &nbsp; / &nbsp; 2%</div><h3>三个现场的覆盖率均高于 DPP</h3>
+   <p>在 2% 预算下，JointCue 比 DPP 多读到 33 条细节，同时失去 25 条。三个现场合计的加权覆盖率提高 1.84 个百分点。原生细节单路在混塔上也有优势，达到 18.79%。</p></div><div id="towerTable"></div></div>
+  <details><summary>盲评与统计口径</summary><div class="notes">
+  <p>分层盲评的 600 条记录中有 479 条可检查，命中要求在认可的时刻读到登记格。统计按抽样层加权，包含正常构造细节。2% 预算下按 34 个来源组配对重采样，相对 DPP 的 95% 区间为 −2.20 至 +5.40 个百分点。</p>
+  <p>独立统计检测响应的 135 个窗口共 26,986 帧。同一格连续阳性形成一个响应段，每段只计一次，按是否超过 3 帧分组。该指标衡量检测响应覆盖。下方桥梁实验另用登记轨迹评价逐点检出。</p>
+  </div></details>
+ </div>
+</div></section>
+
 <section id="try" class="tint">
  <div class="wrap pad">
-  <div class="kicker">01 <i></i> 选区挑战</div>
+  <div class="kicker">03 <i></i> 选区挑战</div>
   <div class="split">
    <h2>一次机会，<br><em>三十二格。</em></h2>
    <p>假如只有一次局部检测机会，你会选择哪一格？点选后，金色标记会显示人工登记点。每一轮你只能选一格，实际方法在该帧可能有多个名额。</p>
@@ -89,7 +215,7 @@
  </div>
 </section>
 <section id="method" class="wrap pad">
- <div class="kicker">02 <i></i> 方法原理</div>
+ <div class="kicker">04 <i></i> 方法原理</div>
  <div class="split">
   <h2>何时值得<br><em>再看一次？</em></h2>
   <p>第 1096 帧有两个检测名额，格 14 已经占去一个。随着先前的读取被计入，最后一个名额从格 12 转向格 11。下面可以逐步重放这次决策。</p>
@@ -122,7 +248,7 @@
  </details>
 </section>
 <section class="night" id="block"><div class="wrap pad">
- <div class="kicker">03 <i></i> 完整决策块</div>
+ <div class="kicker">05 <i></i> 完整决策块</div>
  <div class="split"><h2>204 帧，<br><em>128 次读取。</em></h2>
  <p>灰度预览先估计响应会持续多久，决定每帧的名额。JointCue 再为各帧分配具体格子。拖动滑块，按真实选择顺序重放。每个金色点代表一次局部检测。</p></div>
  <div class="field-head"><div class="toggle" id="fieldToggle"></div><div class="mono" id="fieldNow"></div></div>
@@ -132,7 +258,7 @@
  <div class="field-desc"><span>颜色越暗，得分越低。点击 1096 回到裂缝入选的时刻。</span><span>帧号 →</span></div>
 </div></section>
 <section id="cases" class="wrap pad">
- <div class="kicker">04 <i></i> 桥梁实例库</div>
+ <div class="kicker">06 <i></i> 桥梁实例库</div>
  <div class="split"><h2>时间选对了，<br><em>位置呢？</em></h2><p>切换三种逐帧名额完全相同的方法。金色圆环跟随人工登记点，方框标出检测器实际读取的位置。</p></div>
  <div id="caseTabs"></div>
  <div class="gallery">
@@ -155,7 +281,7 @@
 </section>
 <dialog id="zoom"><div class="pop-head"><span id="poplabel" class="mono"></span><button id="close" aria-label="关闭">×</button></div><div class="crop" id="large"></div><div class="pop-foot"><button id="prev" aria-label="上一帧">←</button><span id="poptext"></span><button id="forward" aria-label="下一帧">→</button></div></dialog>
 <section class="tint" id="results"><div class="wrap pad">
- <div class="kicker">05 <i></i> 桥梁实验</div>
+ <div class="kicker">07 <i></i> 桥梁实验</div>
  <div class="split"><h2>同样的读取预算，<br><em>更多轨迹命中。</em></h2>
  <p>在两种检测器和三档预算的六组组合中，JointCue 的轨迹命中数均最高。最接近的空间对照是 DPP。切换检测器和预算，查看每组的差异。</p></div>
  <div class="board">
@@ -169,7 +295,7 @@
   <div class="budget"><h3>不同预算的表现</h3><svg id="budgetPlot" role="img" aria-label="各预算下轨迹命中数"></svg>
    <p id="statnote"></p></div></div>
  </div>
- <p class="caption">26 段视频用于核算开销，其中 14 段有逐点标注，共 207 条轨迹。每条至多计一次。95% 配对区间按六个采集组重采样。2% 预算下 ResNet-18 的增益更大，MobileNetV3 的区间跨过零。</p>
+ <p class="caption">26 段视频用于核算开销，其中 14 段共登记 207 条轨迹，包含 41,218 次逐点观测。每条至多计一次。95% 配对区间按六个采集组重采样。2% 预算下 ResNet-18 的增益更大，MobileNetV3 的区间跨过零。</p>
  <details><summary>不同对照固定了哪些条件？</summary><div class="notes"><p>均匀抽帧、Katna、AliceVision、CTVSum 和设施选址法选择整帧，每帧计 32 次读取。MMR、DPP 与 Soft-NMS 和 JointCue 共享联合得分和逐帧配额。公开方法均按巡检预算进行了适配。</p><p>R 采用 ResNet-18 特征金字塔，M 采用 MobileNetV3-Small。两者在 dacl10k 相同划分上分别训练。更换检测器时，彩色预览和选区保持不变。结果对应本项回顾研究中的已登记轨迹。</p></div></details>
  <div class="under">
   <article><span class="eyebrow">信息源消融 &nbsp; / &nbsp; 2%</span><h3>融合找回了什么？</h3><div id="ablate"></div><p id="newHits"></p></article>
@@ -177,8 +303,8 @@
  </div>
 </div></section>
 <section id="beyond" class="wrap pad">
- <div class="kicker">06 <i></i> 不同巡检现场</div>
- <div class="split"><h2>同一套网格，<br><em>不同的任务。</em></h2><p>混塔视频里，我们看人工确认的可检查细节有没有被读到。在道路视频里，连续掩膜让我们能测量实际读取的病害面积。</p></div>
+ <div class="kicker">08 <i></i> 道路巡检 &nbsp; / &nbsp; 123 段测试视频</div>
+ <div class="split"><h2>从风电混塔<br><em>到道路巡检。</em></h2><p>在独立道路数据上，选区模型沿用混塔训练权重。花费一整帧的预算，JointCue 平均每段能在 15.04 帧里读到坑洞。均匀抽帧则能在单帧中读到更大的面积。连续掩膜让两种收益都可以量化。</p></div>
  <div class="road">
   <div class="road-view">
    <div id="roadShot"><img src="media/r24.webp" loading="lazy" id="roadPic" alt="路面坑洞"><canvas width="600" height="600" id="mask"></canvas><div id="roadBoxes"></div><span class="mono" id="roadNo"></span></div>
@@ -189,25 +315,19 @@
    <div class="toggle" id="roadMethod"></div><div id="roadNumbers"></div><p id="roadNote"></p>
   </div>
  </div>
- <div class="tower"><div><div class="eyebrow">风电混塔 &nbsp; / &nbsp; 三处现场</div><h3>巡检员能看到这处细节吗？</h3><p>600 条盲评记录中有 479 条纳入分析。2% 预算下 JointCue 读到 119 条，加权覆盖率为 17.31%，DPP 为 15.47%，原生细节单路为 18.79%。这些记录也包括正常结构细节。</p></div><div id="towerTable"></div></div>
- <div class="towerExamples">
-  <div><div class="eyebrow">三处盲评实例</div><h3>每个细节只有一次认可的观测机会</h3></div>
-  <div class="toggle" id="towerMethod"></div>
- </div>
- <div id="towerGrid"></div>
- <p class="caption">圆环代表盲评认可的格子，色块代表该时刻实际读取的位置。三例分别展示三个现场的成功选区，上表统计所有纳入分析的记录。</p>
 </section>
 </main>
 <footer id="resources" class="night"><div class="wrap">
- <div class="kicker">07 <i></i> 研究资料</div>
+ <div class="kicker">09 <i></i> 研究资料</div>
  <h2>查看<em>实验数据。</em></h2>
  <div class="downloads">
   <a href="bridge.csv" download>桥梁结果 <span>CSV ↓</span></a><a href="pairs.csv" download>配对区间 <span>CSV ↓</span></a>
   <a href="ablation.csv" download>消融实验 <span>CSV ↓</span></a><a href="timing.csv" download>时限实验 <span>CSV ↓</span></a>
   <a href="tower.csv" download>混塔预算 <span>CSV ↓</span></a><a href="sites.csv" download>三处混塔现场 <span>CSV ↓</span></a><a href="views.csv" download>道路掩膜 <span>CSV ↓</span></a>
-  <a href="readme.txt">数据字典与统计口径 <span>TXT ↗</span></a>
+  <a href="tower/responses.csv" download>混塔响应段 <span>CSV ↓</span></a><a href="readme.txt">数据字典与统计口径 <span>TXT ↗</span></a>
  </div>
  <div class="sources"><h3>画面与数据来源</h3><div>
+ <p>风电混塔画面、激光扫描和巡检记录来自本项目在三处现场的采集。三维视图使用降采样后的局部坐标。</p>
  <p><a href="https://doi.org/10.5281/zenodo.19268973">Curated Dataset and Inference Results for AI-Based Bridge Defect Detection Using Images and Videos ↗</a><br>Natnael Taye Tsegaye · University of Maryland · Zenodo, 2026.</p>
  <p><a href="https://doi.org/10.17632/5bwfg4v4cd.2">Pothole Videos, V2 ↗</a><br>Muhammad Ihsan, Agus Harjoko, Muhammad Alfian Amrizal · Mendeley Data, 2023.</p>
  <p>以上两个外部数据集均采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 网页对片段做了缩放、局部裁剪与压缩。登记点、选区和图表来自本研究。每段道路视频由人工勾画一帧掩膜，再用跟踪传播。</p>
